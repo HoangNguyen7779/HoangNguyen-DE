@@ -1,0 +1,47 @@
+# SQL scripts – hướng dẫn chạy
+
+Chạy theo thứ tự: **khởi động DB → chạy `01_create_oltp.sql` → kiểm chứng**.
+Các lệnh chạy từ thư mục gốc repo, trong PowerShell.
+
+## 1. Khởi động PostgreSQL
+
+```powershell
+Copy-Item .env.example .env          # lần đầu
+docker compose up -d postgres
+docker compose ps                    # chờ STATUS = Up (healthy)
+```
+
+Database `ecommerce` được tạo tự động (user `de_user` / `de_password`, port `5432`).
+
+## 2. Chạy script tạo schema
+
+```powershell
+docker cp sql\student\01_create_oltp.sql ecommerce-postgres:/tmp/01_create_oltp.sql
+docker exec ecommerce-postgres psql -U de_user -d ecommerce -f /tmp/01_create_oltp.sql
+```
+
+Hoặc mở file trong DBeaver và bấm **Alt+X** (Execute script).
+
+Script tạo schema `core` với 7 bảng, theo thứ tự cha trước con sau:
+`categories → customers → order_status → products → orders → order_items → payments`.
+Script dùng `IF NOT EXISTS` / `ON CONFLICT DO NOTHING` nên chạy lại nhiều lần không lỗi.
+
+## 3. Kiểm chứng
+
+Cuối script có sẵn các câu kiểm chứng. Kết quả đúng:
+
+| Kiểm tra | Kỳ vọng |
+|---|---|
+| `table_count` | `7` |
+| Danh sách FK | 6 dòng (bảng con → bảng cha) |
+| Insert product trỏ tới category không tồn tại | `NOTICE: OK - bi chan: ... violates foreign key constraint` |
+
+Log lần chạy trên DB trống: [`docs/evidence/01-ddl-log.txt`](../docs/evidence/01-ddl-log.txt).
+
+## Chạy lại từ đầu (xóa sạch schema)
+
+```powershell
+docker exec ecommerce-postgres psql -U de_user -d ecommerce -c "DROP SCHEMA IF EXISTS core CASCADE;"
+```
+
+⚠️ Lệnh này xóa toàn bộ bảng và dữ liệu trong schema `core`.

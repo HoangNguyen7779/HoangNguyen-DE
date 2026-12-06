@@ -1,0 +1,33 @@
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 5
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ table_count 
+-------------
+           7
+(1 row)
+
+   child_table    |   parent_table    
+------------------+-------------------
+ core.products    | core.categories
+ core.orders      | core.customers
+ core.orders      | core.order_status
+ core.order_items | core.orders
+ core.order_items | core.products
+ core.payments    | core.orders
+(6 rows)
+
+psql:/tmp/01_create_oltp.sql:161: NOTICE:  OK - bi chan: insert or update on table "products" violates foreign key constraint "products_category_id_fkey"
+DO
