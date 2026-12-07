@@ -1,0 +1,12 @@
+INSERT 0 1
+INSERT 0 1
+psql:/tmp/01_bonus_test.sql:14: ERROR:  new row for relation "payments" violates check constraint "payments_amount_check"
+DETAIL:  Failing row contains (PAY000001, ORD000001, 2026-12-02 00:00:00+00, card, pending, -100000.00, null, 2026-12-07 06:03:51.296481+00, 2026-12-07 06:03:51.296481+00, 2026-12-07 06:03:51.296481+00).
+psql:/tmp/01_bonus_test.sql:18: ERROR:  new row for relation "orders" violates check constraint "check_order_date"
+DETAIL:  Failing row contains (ORD000002, CUS000001, 2099-01-01 00:00:00+00, pending, web, 0.00, 0.00, 0.00, null, 2026-12-07 06:03:51.29797+00, 2026-12-07 06:03:51.29797+00, 2026-12-07 06:03:51.29797+00).
+psql:/tmp/01_bonus_test.sql:22: ERROR:  new row for relation "orders" violates check constraint "check_net_amount"
+DETAIL:  Failing row contains (ORD000003, CUS000001, 2026-12-01 00:00:00+00, pending, web, 500000.00, 50000.00, 999999.00, null, 2026-12-07 06:03:51.299016+00, 2026-12-07 06:03:51.299016+00, 2026-12-07 06:03:51.299016+00).
+psql:/tmp/01_bonus_test.sql:26: ERROR:  insert or update on table "orders" violates foreign key constraint "orders_status_fkey"
+DETAIL:  Key (status)=(shipping) is not present in table "order_status".
+DELETE 1
+DELETE 1

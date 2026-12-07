@@ -1,13 +1,10 @@
--- =====================================================================
 -- Lab 01 - E-commerce OLTP (schema core, PostgreSQL 16)
 -- ERD: database/ecommerce_oltp.dbml
---
+
 -- 7 bảng. Quan hệ (cha 1 ──< N con):
---   categories ──< products ──< order_items >── orders >── customers
---                                                 │  └──< payments
---                                    order_status ──< (orders.status)
+
 -- Thứ tự tạo bảng: cha trước, con sau.
--- =====================================================================
+
 
 CREATE SCHEMA IF NOT EXISTS core;
 
@@ -124,9 +121,8 @@ CREATE TABLE IF NOT EXISTS core.payments (
     updated_at      TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
 
--- =====================================================================
 -- INDEX: PostgreSQL tự tạo index cho PK/UNIQUE nhưng KHÔNG tạo cho FK.
--- =====================================================================
+
 CREATE INDEX IF NOT EXISTS idx_products_category_id   ON core.products    (category_id);
 CREATE INDEX IF NOT EXISTS idx_orders_customer_id     ON core.orders      (customer_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status          ON core.orders      (status);
@@ -135,9 +131,9 @@ CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON core.order_items (produ
 CREATE INDEX IF NOT EXISTS idx_payments_order_id      ON core.payments    (order_id);
 CREATE INDEX IF NOT EXISTS idx_orders_order_date      ON core.orders      (order_date);  -- báo cáo theo ngày
 
--- =====================================================================
+
 -- KIỂM CHỨNG
--- =====================================================================
+
 -- (1) Có đúng 7 bảng trong schema core
 SELECT COUNT(*) AS table_count
 FROM information_schema.tables
@@ -159,3 +155,22 @@ BEGIN
 EXCEPTION WHEN foreign_key_violation THEN
     RAISE NOTICE 'OK - bi chan: %', SQLERRM;
 END $$;
+
+
+-- Session 01 Bonus: bổ sung CHECK + DEFAULT bằng ALTER TABLE
+-- (DROP ... IF EXISTS trước ADD để chạy lại script không lỗi)
+-- CHECK 1: order_date không được ở tương lai
+ALTER TABLE core.orders   DROP CONSTRAINT IF EXISTS check_order_date;
+ALTER TABLE core.orders   ADD  CONSTRAINT check_order_date   CHECK (order_date <= NOW());
+
+-- CHECK 2: payment_date không được ở tương lai
+ALTER TABLE core.payments DROP CONSTRAINT IF EXISTS check_payment_date;
+ALTER TABLE core.payments ADD  CONSTRAINT check_payment_date CHECK (payment_date <= NOW());
+
+-- CHECK 3: net_amount phải đúng công thức gross - discount
+ALTER TABLE core.orders   DROP CONSTRAINT IF EXISTS check_net_amount;
+ALTER TABLE core.orders   ADD  CONSTRAINT check_net_amount   CHECK (net_amount = gross_amount - discount_amount);
+
+-- DEFAULT: ingested_at tự lấy thời điểm nạp dữ liệu
+ALTER TABLE core.orders   ALTER COLUMN ingested_at SET DEFAULT NOW();
+ALTER TABLE core.payments ALTER COLUMN ingested_at SET DEFAULT NOW();

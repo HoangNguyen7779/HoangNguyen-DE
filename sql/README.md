@@ -38,6 +38,17 @@ Cuối script có sẵn các câu kiểm chứng. Kết quả đúng:
 
 Log lần chạy trên DB trống: [`docs/evidence/01-ddl-log.txt`](../docs/evidence/01-ddl-log.txt).
 
+## 4. (Bonus) Test dữ liệu vi phạm
+
+```powershell
+docker cp sql\student\01_bonus_test.sql ecommerce-postgres:/tmp/01_bonus_test.sql
+docker exec ecommerce-postgres psql -U de_user -d ecommerce -f /tmp/01_bonus_test.sql
+```
+
+Kỳ vọng 4 dòng `ERROR: ... violates ... constraint` (amount âm, order_date tương lai,
+net_amount sai công thức, status không tồn tại). Script tự xóa dữ liệu thử ở cuối.
+Log: [`docs/evidence/01-bonus-test-log.txt`](../docs/evidence/01-bonus-test-log.txt).
+
 ## Chạy lại từ đầu (xóa sạch schema)
 
 ```powershell
