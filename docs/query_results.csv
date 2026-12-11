@@ -1,0 +1,22 @@
+table_name,dimension,completed_orders,revenue
+monthly_revenue,2026-01,654,8231711000.00
+monthly_revenue,2026-02,590,7058655000.00
+monthly_revenue,2026-03,712,8998721500.00
+monthly_revenue,2026-04,623,7801828500.00
+monthly_revenue,2026-05,675,8230727000.00
+monthly_revenue,2026-06,626,7756301000.00
+category_revenue,Skincare,824,4776238500.00
+category_revenue,Kitchen,813,4192039000.00
+category_revenue,Phones,675,3818082500.00
+category_revenue,Fitness,587,3648597000.00
+category_revenue,Personal Care,604,3518033500.00
+category_revenue,Home Decor,680,3289578000.00
+category_revenue,Technology,667,3020981000.00
+category_revenue,Makeup,672,3013922500.00
+category_revenue,Outdoor,630,2873363500.00
+category_revenue,Sportswear,501,2816603500.00
+category_revenue,Computers,625,2810318000.00
+category_revenue,Accessories,558,2809430000.00
+category_revenue,Furniture,525,2726178000.00
+category_revenue,Business,485,2460435500.00
+category_revenue,Lifestyle,426,2304143500.00

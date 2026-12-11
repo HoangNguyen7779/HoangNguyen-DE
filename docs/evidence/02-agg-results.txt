@@ -1,0 +1,129 @@
+-- Buổi 2: SQL Fundamentals & Business Analytics
+--   Phần [1.1] Q1-Q5   Basic queries        (đề MD01-B2)
+--   Phần [1.2] Q6-Q10  Aggregate & grouping (đề MD01-B2)
+--   Phần [1.3] Q11-Q15 JOIN operations      (đề MD01-B2)
+--   Phần [TODO] 10 business questions của template lab (labs/session_02.md)
+--
+-- Tên cột trong đề -> tên cột trong schema core:
+--   orders.total_amount -> order_total     orders.id / order_items.id -> order_id / order_item_id
+--   order_status        -> orders.status   price -> order_items.unit_price
+--   customer_name       -> customers.full_name   customer_email -> customers.email
+--
+-- Quy ước dùng chung (theo docs/business_requirements.md):
+--   Tiền (revenue, chi tiêu, AOV): chỉ tính đơn status = 'completed'.
+--   Đếm số đơn: tính mọi đơn đã đặt (mọi status), trừ khi ghi khác.
+--   Ngày/tháng theo giờ Việt Nam -> SET TIME ZONE bên dưới.
+--   (Container Postgres mặc định UTC: đơn lúc 2026-03-01 06:00+07 sẽ bị tính
+--    sang ngày 28/02 nếu quên dòng này.)
+SET TIME ZONE 'Asia/Ho_Chi_Minh';
+SET
+-- [1.2] ==================== AGGREGATE & GROUPING (Q6-Q10) ====================
+-- Q6: Tổng doanh thu theo từng tháng (đơn completed).
+SELECT DATE_TRUNC('month', order_date)::date AS order_month,
+       COUNT(*)                              AS completed_orders,
+       SUM(order_total)                      AS revenue
+FROM core.orders
+WHERE status = 'completed'
+GROUP BY order_month
+ORDER BY order_month;
+ order_month | completed_orders |    revenue    
+-------------+------------------+---------------
+ 2026-01-01  |              654 | 8231711000.00
+ 2026-02-01  |              590 | 7058655000.00
+ 2026-03-01  |              712 | 8998721500.00
+ 2026-04-01  |              623 | 7801828500.00
+ 2026-05-01  |              675 | 8230727000.00
+ 2026-06-01  |              626 | 7756301000.00
+(6 rows)
+
+-- Q7: Trung bình giá trị đơn hàng theo từng customer (đơn completed).
+SELECT customer_id,
+       COUNT(*)                   AS completed_orders,
+       ROUND(AVG(order_total), 0) AS avg_order_value
+FROM core.orders
+WHERE status = 'completed'
+GROUP BY customer_id
+ORDER BY avg_order_value DESC, customer_id;
+ customer_id | completed_orders | avg_order_value 
+-------------+------------------+-----------------
+ CUS000881   |                1 |        30297500
+ CUS000297   |                2 |        29163000
+ CUS000213   |                2 |        29129250
+ CUS000087   |                3 |        26672833
+ CUS000076   |                3 |        26448000
+ CUS000539   |                3 |        26250000
+ CUS000962   |                1 |        25553000
+ CUS000349   |                1 |        25303000
+ CUS000491   |                2 |        25264500
+ CUS000370   |                2 |        25015000
+   ... (rút gọn, bỏ 963 dòng)
+(973 rows)
+
+-- Q8: Số lượng đơn hàng theo từng order_status.
+SELECT status AS order_status, COUNT(*) AS orders
+FROM core.orders
+GROUP BY status
+ORDER BY orders DESC;
+ order_status | orders 
+--------------+--------
+ completed    |   3880
+ shipped      |    461
+ confirmed    |    266
+ cancelled    |    246
+ pending      |    147
+(5 rows)
+
+-- Q9: Tổng doanh thu theo category (order_items -> products -> categories).
+--     Doanh thu dòng = line_amount (quantity * unit_price - discount), chỉ đơn completed.
+SELECT c.category_id, c.category_name,
+       SUM(oi.line_amount) AS revenue
+FROM core.order_items oi
+JOIN core.orders     o ON o.order_id    = oi.order_id
+JOIN core.products   p ON p.product_id  = oi.product_id
+JOIN core.categories c ON c.category_id = p.category_id
+WHERE o.status = 'completed'
+GROUP BY c.category_id, c.category_name
+ORDER BY revenue DESC;
+ category_id | category_name |    revenue    
+-------------+---------------+---------------
+ CAT012      | Skincare      | 4776238500.00
+ CAT009      | Kitchen       | 4192039000.00
+ CAT006      | Phones        | 3818082500.00
+ CAT015      | Fitness       | 3648597000.00
+ CAT014      | Personal Care | 3518033500.00
+ CAT011      | Home Decor    | 3289578000.00
+ CAT018      | Technology    | 3020981000.00
+ CAT013      | Makeup        | 3013922500.00
+ CAT016      | Outdoor       | 2873363500.00
+ CAT017      | Sportswear    | 2816603500.00
+   ... (rút gọn, bỏ 5 dòng)
+(15 rows)
+
+-- Q10: HAVING - categories có tổng doanh thu > 1000.
+--      Đơn vị VND nên cả 15 category đều thoả (nhỏ nhất ~2,3 tỷ).
+--      WHERE lọc từng dòng trước khi gộp, HAVING lọc nhóm sau khi gộp.
+SELECT c.category_id, c.category_name,
+       SUM(oi.line_amount) AS revenue
+FROM core.order_items oi
+JOIN core.orders     o ON o.order_id    = oi.order_id
+JOIN core.products   p ON p.product_id  = oi.product_id
+JOIN core.categories c ON c.category_id = p.category_id
+WHERE o.status = 'completed'
+GROUP BY c.category_id, c.category_name
+HAVING SUM(oi.line_amount) > 1000
+ORDER BY revenue DESC;
+ category_id | category_name |    revenue    
+-------------+---------------+---------------
+ CAT012      | Skincare      | 4776238500.00
+ CAT009      | Kitchen       | 4192039000.00
+ CAT006      | Phones        | 3818082500.00
+ CAT015      | Fitness       | 3648597000.00
+ CAT014      | Personal Care | 3518033500.00
+ CAT011      | Home Decor    | 3289578000.00
+ CAT018      | Technology    | 3020981000.00
+ CAT013      | Makeup        | 3013922500.00
+ CAT016      | Outdoor       | 2873363500.00
+ CAT017      | Sportswear    | 2816603500.00
+   ... (rút gọn, bỏ 5 dòng)
+(15 rows)
+
