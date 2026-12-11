@@ -5,6 +5,14 @@
 
 -- Thứ tự tạo bảng: cha trước, con sau.
 
+-- Session 02: tên cột được căn theo seed data (data/seed/*.csv) để
+-- scripts/bootstrap.sh nạp được bằng \copy:
+--   categories.parent_category_id (mới, FK tự tham chiếu)
+--   customers.segment -> customer_segment; bỏ registered_at (dùng created_at)
+--   orders: thêm shipping_city, order_total; bỏ gross/discount/net_amount
+--   order_items.line_amount -> cột GENERATED (tự tính)
+--   payments.status -> payment_status
+
 
 CREATE SCHEMA IF NOT EXISTS core;
 
@@ -12,6 +20,7 @@ CREATE SCHEMA IF NOT EXISTS core;
 CREATE TABLE IF NOT EXISTS core.categories (
     category_id    VARCHAR(10)  PRIMARY KEY,           -- CAT001
     category_name  VARCHAR(100) NOT NULL UNIQUE,
+    parent_category_id VARCHAR(10) REFERENCES core.categories (category_id),  -- NULL = danh mục gốc
     source_system  VARCHAR(50),
     ingested_at    TIMESTAMPTZ,
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
@@ -25,10 +34,9 @@ CREATE TABLE IF NOT EXISTS core.customers (
     email          VARCHAR(255) NOT NULL UNIQUE,       -- email không trùng
     phone          VARCHAR(20),
     city           VARCHAR(100),
-    segment        VARCHAR(30),
+    customer_segment VARCHAR(30),                      -- Standard/Silver/Gold/Platinum
     status         VARCHAR(20)  NOT NULL DEFAULT 'active'
                    CHECK (status IN ('active', 'inactive')),
-    registered_at  TIMESTAMPTZ  NOT NULL,
     source_system  VARCHAR(50),
     ingested_at    TIMESTAMPTZ,
     created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
@@ -75,16 +83,15 @@ CREATE TABLE IF NOT EXISTS core.orders (
     order_date       TIMESTAMPTZ   NOT NULL,
     status           VARCHAR(20)   NOT NULL DEFAULT 'pending'
                      REFERENCES core.order_status (status_code),
+    shipping_city    VARCHAR(100),
     channel          VARCHAR(20)   NOT NULL
                      CHECK (channel IN ('web', 'mobile_app', 'social')),
-    gross_amount     NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (gross_amount >= 0),
-    discount_amount  NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
-    net_amount       NUMERIC(14,2) NOT NULL DEFAULT 0,  -- gross - discount
+    order_total      NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (order_total >= 0),
+                     -- = SUM(order_items.line_amount); đối soát ở Lab 02
     source_system    VARCHAR(50),
     ingested_at      TIMESTAMPTZ,
     created_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
-    updated_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
-    CHECK (discount_amount <= gross_amount)            -- discount không vượt gross
+    updated_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
 
 -- 6. order_items (con của orders và products; tách quan hệ N:N)
@@ -96,11 +103,13 @@ CREATE TABLE IF NOT EXISTS core.order_items (
     quantity         INTEGER       NOT NULL CHECK (quantity > 0),
     unit_price       NUMERIC(14,2) NOT NULL CHECK (unit_price >= 0),
     discount_amount  NUMERIC(14,2) NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
-    line_amount      NUMERIC(14,2) NOT NULL,           -- quantity * unit_price - discount
+    line_amount      NUMERIC(14,2) GENERATED ALWAYS AS
+                     (quantity * unit_price - discount_amount) STORED,  -- tự tính, không nạp
     source_system    VARCHAR(50),
     ingested_at      TIMESTAMPTZ,
     created_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
-    updated_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW()
+    updated_at       TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+    CHECK (discount_amount <= quantity * unit_price)   -- discount không vượt gross của dòng
 );
 
 -- 7. payments (con của orders: 1 order có thể có nhiều lần thanh toán)
@@ -112,8 +121,8 @@ CREATE TABLE IF NOT EXISTS core.payments (
     payment_date    TIMESTAMPTZ   NOT NULL,
     payment_method  VARCHAR(20)   NOT NULL
                     CHECK (payment_method IN ('cash', 'bank_transfer', 'card', 'e_wallet')),
-    status          VARCHAR(20)   NOT NULL DEFAULT 'pending'
-                    CHECK (status IN ('pending', 'success', 'failed', 'refunded')),
+    payment_status  VARCHAR(20)   NOT NULL DEFAULT 'pending'
+                    CHECK (payment_status IN ('pending', 'success', 'failed', 'refunded')),
     amount          NUMERIC(14,2) NOT NULL CHECK (amount >= 0),
     source_system   VARCHAR(50),
     ingested_at     TIMESTAMPTZ,
@@ -139,7 +148,7 @@ SELECT COUNT(*) AS table_count
 FROM information_schema.tables
 WHERE table_schema = 'core' AND table_type = 'BASE TABLE';
 
--- (2) Các FK: bảng con -> bảng cha (phải ra 6 dòng)
+-- (2) Các FK: bảng con -> bảng cha (phải ra 7 dòng, gồm categories -> categories)
 SELECT conrelid::regclass AS child_table, confrelid::regclass AS parent_table
 FROM pg_constraint
 WHERE contype = 'f' AND connamespace = 'core'::regnamespace
@@ -167,9 +176,9 @@ ALTER TABLE core.orders   ADD  CONSTRAINT check_order_date   CHECK (order_date <
 ALTER TABLE core.payments DROP CONSTRAINT IF EXISTS check_payment_date;
 ALTER TABLE core.payments ADD  CONSTRAINT check_payment_date CHECK (payment_date <= NOW());
 
--- CHECK 3: net_amount phải đúng công thức gross - discount
-ALTER TABLE core.orders   DROP CONSTRAINT IF EXISTS check_net_amount;
-ALTER TABLE core.orders   ADD  CONSTRAINT check_net_amount   CHECK (net_amount = gross_amount - discount_amount);
+-- CHECK 3: category không được là cha của chính nó
+ALTER TABLE core.categories DROP CONSTRAINT IF EXISTS check_parent_not_self;
+ALTER TABLE core.categories ADD  CONSTRAINT check_parent_not_self CHECK (parent_category_id <> category_id);
 
 -- DEFAULT: ingested_at tự lấy thời điểm nạp dữ liệu
 ALTER TABLE core.orders   ALTER COLUMN ingested_at SET DEFAULT NOW();

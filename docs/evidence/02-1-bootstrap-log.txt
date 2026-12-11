@@ -1,0 +1,68 @@
+[1/4] Starting PostgreSQL...
+ Container ecommerce-postgres Running 
+[2/4] Resetting CORE/MART...
+DROP SCHEMA
+NOTICE:  schema "mart" does not exist, skipping
+NOTICE:  drop cascades to 7 other objects
+DETAIL:  drop cascades to table core.categories
+drop cascades to table core.customers
+drop cascades to table core.order_status
+drop cascades to table core.products
+drop cascades to table core.orders
+drop cascades to table core.order_items
+drop cascades to table core.payments
+DROP SCHEMA
+[3/4] Creating OLTP from YOUR student SQL...
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 5
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ table_count 
+-------------
+           7
+(1 row)
+
+   child_table    |   parent_table    
+------------------+-------------------
+ core.categories  | core.categories
+ core.products    | core.categories
+ core.orders      | core.customers
+ core.orders      | core.order_status
+ core.order_items | core.orders
+ core.order_items | core.products
+ core.payments    | core.orders
+(7 rows)
+
+NOTICE:  OK - bi chan: insert or update on table "products" violates foreign key constraint "products_category_id_fkey"
+DO
+NOTICE:  constraint "check_order_date" of relation "orders" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+NOTICE:  constraint "check_payment_date" of relation "payments" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+NOTICE:  constraint "check_parent_not_self" of relation "categories" does not exist, skipping
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+[4/4] Loading seed data...
+COPY 20
+COPY 1000
+COPY 500
+COPY 5000
+COPY 12717
+COPY 4517
+STUDENT CORE READY. If this fails, fix sql/student/01_create_oltp.sql first.

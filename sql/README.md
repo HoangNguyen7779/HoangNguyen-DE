@@ -33,7 +33,7 @@ Cuối script có sẵn các câu kiểm chứng. Kết quả đúng:
 | Kiểm tra | Kỳ vọng |
 |---|---|
 | `table_count` | `7` |
-| Danh sách FK | 6 dòng (bảng con → bảng cha) |
+| Danh sách FK | 7 dòng (bảng con → bảng cha, gồm `categories → categories`) |
 | Insert product trỏ tới category không tồn tại | `NOTICE: OK - bi chan: ... violates foreign key constraint` |
 
 Log lần chạy trên DB trống: [`docs/evidence/01-ddl-log.txt`](../docs/evidence/01-ddl-log.txt).
@@ -46,7 +46,8 @@ docker exec ecommerce-postgres psql -U de_user -d ecommerce -f /tmp/01_bonus_tes
 ```
 
 Kỳ vọng 4 dòng `ERROR: ... violates ... constraint` (amount âm, order_date tương lai,
-net_amount sai công thức, status không tồn tại). Script tự xóa dữ liệu thử ở cuối.
+category là cha của chính nó, status không tồn tại). Script tự xóa dữ liệu thử ở cuối.
+Từ Session 02 nên chạy bằng `scripts/run_sql.sh ... -a -v ON_ERROR_STOP=0` (xem `docs/lab02_guide.md`).
 Log: [`docs/evidence/01-bonus-test-log.txt`](../docs/evidence/01-bonus-test-log.txt).
 
 ## Chạy lại từ đầu (xóa sạch schema)
