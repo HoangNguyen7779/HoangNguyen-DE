@@ -76,8 +76,8 @@ Quy trình: làm nóng cache → `DROP INDEX core.idx_order_items_order_id` → 
 | Cost ước lượng | 352,57 | 23,87 |
 | **Execution Time** | **2,143 ms** | **0,261 ms** (~8,2 lần nhanh hơn) |
 
-- Chạy thêm 3 lần nữa cũng cho kết quả tương tự: (A) 2,3–2,8 ms, (B) 0,4–0,6 ms. Con số tuyệt đối khác
-  nhau giữa các máy và các lần chạy, nhưng lần nào cũng nhanh hơn khoảng 4–7 lần.
+- Đã chạy nhiều lần: (A) luôn khoảng 1,9–2,8 ms, (B) khoảng 0,26–0,6 ms, tức nhanh hơn khoảng 4–8 lần. Con
+  số tuyệt đối khác nhau giữa các máy và các lần chạy, nhưng lần nào có index cũng nhanh hơn rõ rệt.
 - Lợi ích thật nằm ở cột Buffers: 177 → 3 trang. Bảng chỉ có 12.717 dòng nên mới chênh vài mili giây; nếu
   bảng có hàng triệu dòng, Seq Scan tăng tuyến tính còn Index Scan gần như giữ nguyên.
 - Sau khi có index, planner đổi sang Hash Join và quét `products` (500 dòng, chỉ 8 trang) vì như thế còn rẻ

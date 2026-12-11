@@ -30,6 +30,23 @@ Repo bài lab dùng xuyên suốt 8 buổi của Module 1.
 - Script test dữ liệu vi phạm: [`sql/student/01_bonus_test.sql`](sql/student/01_bonus_test.sql).
 - Comment quan hệ cha–con giữa các bảng: ngay trong `01_create_oltp.sql`.
 
+## Session 02 – SQL Fundamentals & Business Analytics
+
+Hướng dẫn từng bước: [`docs/lab02_guide.md`](docs/lab02_guide.md).
+
+| Task (đề MD01-B2) | SQL | Minh chứng |
+|---|---|---|
+| Nạp seed + đếm dòng | `scripts/bootstrap.sh`, [`02a_load_check.sql`](sql/student/02a_load_check.sql) | `docs/evidence/02-1-bootstrap-log.txt`, `02-1-load-check.txt` |
+| 1.1 Basic Q1–Q5 | [`02_exercises_basic.sql`](sql/student/02_exercises_basic.sql) `[1.1]` | `docs/evidence/02-basic-results.txt` |
+| 1.2 Aggregate Q6–Q10 | `[1.2]` + [`02_export_query_results.sql`](sql/student/02_export_query_results.sql) | [`docs/query_results.csv`](docs/query_results.csv), `docs/evidence/02-agg-results.txt` |
+| 1.3 JOIN Q11–Q15 | `[1.3]` | `docs/evidence/02-join-q5.txt` (DIFF vì discount / MATCH sau khi trừ discount), `02-join-results.txt` |
+| 1.4 Business | [`02_business_answers.sql`](sql/student/02_business_answers.sql) | [`docs/answers_02.md`](docs/answers_02.md), `docs/evidence/02-business-results.txt` |
+| 10 TODO (template lab) | `[TODO]` | `docs/evidence/02-todo-results.txt` |
+| Đối soát | [`02d_reconciliation.sql`](sql/student/02d_reconciliation.sql), [`02e_kpi_export.sql`](sql/student/02e_kpi_export.sql), [`kpi_from_csv.py`](scripts/kpi_from_csv.py) | `docs/evidence/02-5-reconciliation.txt`, `02-5-kpi-compare.txt` |
+| Bonus 2.1 / 2.2 | [`03_exercises_advanced.sql`](sql/student/03_exercises_advanced.sql) | `docs/evidence/02-bonus.txt`, [`docs/explain_output/02-explain.md`](docs/explain_output/02-explain.md) |
+
+Schema `core` được căn lại theo tên cột của seed data (chi tiết ở mục 1a của hướng dẫn).
+
 ## Khởi động nhanh
 
 ```powershell
