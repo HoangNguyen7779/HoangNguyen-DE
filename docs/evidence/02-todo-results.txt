@@ -1,0 +1,245 @@
+-- Buổi 2: SQL Fundamentals & Business Analytics
+--   Phần [1.1] Q1-Q5   Basic queries        (đề MD01-B2)
+--   Phần [1.2] Q6-Q10  Aggregate & grouping (đề MD01-B2)
+--   Phần [1.3] Q11-Q15 JOIN operations      (đề MD01-B2)
+--   Phần [TODO] 10 business questions của template lab (labs/session_02.md)
+--
+-- Tên cột trong đề -> tên cột trong schema core:
+--   orders.total_amount -> order_total     orders.id / order_items.id -> order_id / order_item_id
+--   order_status        -> orders.status   price -> order_items.unit_price
+--   customer_name       -> customers.full_name   customer_email -> customers.email
+--
+-- Quy ước dùng chung (theo docs/business_requirements.md):
+--   Tiền (revenue, chi tiêu, AOV): chỉ tính đơn status = 'completed'.
+--   Đếm số đơn: tính mọi đơn đã đặt (mọi status), trừ khi ghi khác.
+--   Ngày/tháng theo giờ Việt Nam -> SET TIME ZONE bên dưới.
+--   (Container Postgres mặc định UTC: đơn lúc 2026-03-01 06:00+07 sẽ bị tính
+--    sang ngày 28/02 nếu quên dòng này.)
+SET TIME ZONE 'Asia/Ho_Chi_Minh';
+SET
+-- [TODO] ==================== 10 BUSINESS QUESTIONS (template lab) ====================
+-- TODO 1: Tổng số khách hàng active theo city
+SELECT city,
+       COUNT(*) AS active_customers
+FROM core.customers
+WHERE status = 'active'
+GROUP BY city
+ORDER BY active_customers DESC, city;
+       city       | active_customers 
+------------------+------------------
+ Vinh             |              109
+ Bac Ninh         |              107
+ Ho Chi Minh City |              106
+ Hai Phong        |               96
+ Can Tho          |               94
+ Quang Ninh       |               92
+ Da Nang          |               91
+ Hue              |               91
+ Nha Trang        |               88
+ Hanoi            |               82
+(10 rows)
+
+-- TODO 2: Top 10 sản phẩm có unit_price cao nhất
+--   WITH TIES: nếu sản phẩm thứ 11 trùng giá thứ 10 thì vẫn được hiện ra.
+SELECT p.product_id, p.product_name, c.category_name, p.unit_price, p.status
+FROM core.products p
+JOIN core.categories c ON c.category_id = p.category_id
+ORDER BY p.unit_price DESC
+FETCH FIRST 10 ROWS WITH TIES;
+ product_id |    product_name     | category_name | unit_price |    status    
+------------+---------------------+---------------+------------+--------------
+ PRD000073  | Product 073 With    | Kitchen       | 7990000.00 | active
+ PRD000268  | Product 268 Stuff   | Accessories   | 7970000.00 | active
+ PRD000412  | Product 412 Yeah    | Furniture     | 7960000.00 | active
+ PRD000297  | Product 297 Cell    | Skincare      | 7950000.00 | active
+ PRD000300  | Product 300 Term    | Sportswear    | 7920000.00 | active
+ PRD000072  | Product 072 Thank   | Personal Care | 7900000.00 | discontinued
+ PRD000338  | Product 338 Tonight | Accessories   | 7870000.00 | discontinued
+ PRD000361  | Product 361 Think   | Accessories   | 7860000.00 | active
+ PRD000173  | Product 173 Trade   | Skincare      | 7850000.00 | active
+ PRD000241  | Product 241 Hear    | Lifestyle     | 7850000.00 | active
+(10 rows)
+
+-- TODO 3: Số đơn theo ngày và status
+--   Mỗi ngày 1 dòng, mỗi status 1 cột (pivot bằng FILTER).
+SELECT order_date::date                                 AS order_day,
+       COUNT(*) FILTER (WHERE status = 'pending')       AS pending,
+       COUNT(*) FILTER (WHERE status = 'confirmed')     AS confirmed,
+       COUNT(*) FILTER (WHERE status = 'shipped')       AS shipped,
+       COUNT(*) FILTER (WHERE status = 'completed')     AS completed,
+       COUNT(*) FILTER (WHERE status = 'cancelled')     AS cancelled,
+       COUNT(*)                                         AS total_orders
+FROM core.orders
+GROUP BY order_day
+ORDER BY order_day;
+ order_day  | pending | confirmed | shipped | completed | cancelled | total_orders 
+------------+---------+-----------+---------+-----------+-----------+--------------
+ 2026-01-01 |       0 |         1 |       2 |        31 |         1 |           35
+ 2026-01-02 |       0 |         1 |       2 |        21 |         1 |           25
+ 2026-01-03 |       1 |         2 |       2 |        22 |         3 |           30
+ 2026-01-04 |       2 |         2 |       2 |        18 |         2 |           26
+ 2026-01-05 |       1 |         2 |       5 |        22 |         2 |           32
+ 2026-01-06 |       3 |         2 |       2 |        21 |         4 |           32
+ 2026-01-07 |       2 |         0 |       4 |        26 |         0 |           32
+ 2026-01-08 |       1 |         0 |       5 |        14 |         2 |           22
+ 2026-01-09 |       0 |         1 |       2 |        20 |         3 |           26
+ 2026-01-10 |       1 |         2 |       4 |        32 |         0 |           39
+   ... (rút gọn, bỏ 170 dòng)
+(180 rows)
+
+-- TODO 4: Revenue/AOV của completed orders theo tháng
+SELECT DATE_TRUNC('month', order_date)::date AS order_month,
+       COUNT(*)                              AS completed_orders,
+       SUM(order_total)                      AS revenue,
+       ROUND(AVG(order_total), 0)            AS aov
+FROM core.orders
+WHERE status = 'completed'
+GROUP BY order_month
+ORDER BY order_month;
+ order_month | completed_orders |    revenue    |   aov    
+-------------+------------------+---------------+----------
+ 2026-01-01  |              654 | 8231711000.00 | 12586714
+ 2026-02-01  |              590 | 7058655000.00 | 11963822
+ 2026-03-01  |              712 | 8998721500.00 | 12638654
+ 2026-04-01  |              623 | 7801828500.00 | 12522999
+ 2026-05-01  |              675 | 8230727000.00 | 12193670
+ 2026-06-01  |              626 | 7756301000.00 | 12390257
+(6 rows)
+
+-- TODO 5: Revenue theo category
+--   Revenue cấp dòng = order_items.line_amount (qty * price - discount),
+--   chỉ lấy dòng thuộc đơn completed. Kèm danh mục cha để đọc dễ hơn.
+SELECT parent.category_name                  AS parent_category,
+       c.category_name,
+       SUM(oi.quantity)                      AS units_sold,
+       SUM(oi.line_amount)                   AS revenue,
+       ROUND(100.0 * SUM(oi.line_amount) / SUM(SUM(oi.line_amount)) OVER (), 2) AS revenue_pct
+FROM core.order_items oi
+JOIN core.orders     o      ON o.order_id     = oi.order_id
+JOIN core.products   p      ON p.product_id   = oi.product_id
+JOIN core.categories c      ON c.category_id  = p.category_id
+LEFT JOIN core.categories parent ON parent.category_id = c.parent_category_id
+WHERE o.status = 'completed'
+GROUP BY parent.category_name, c.category_name
+ORDER BY revenue DESC;
+ parent_category | category_name | units_sold |    revenue    | revenue_pct 
+-----------------+---------------+------------+---------------+-------------
+ Beauty          | Skincare      |       1217 | 4776238500.00 |        9.93
+ Home & Living   | Kitchen       |       1163 | 4192039000.00 |        8.72
+ Electronics     | Phones        |        967 | 3818082500.00 |        7.94
+ Sports          | Fitness       |        819 | 3648597000.00 |        7.59
+ Beauty          | Personal Care |        818 | 3518033500.00 |        7.32
+ Home & Living   | Home Decor    |        978 | 3289578000.00 |        6.84
+ Books           | Technology    |        962 | 3020981000.00 |        6.28
+ Beauty          | Makeup        |        946 | 3013922500.00 |        6.27
+ Sports          | Outdoor       |        879 | 2873363500.00 |        5.98
+ Sports          | Sportswear    |        685 | 2816603500.00 |        5.86
+   ... (rút gọn, bỏ 5 dòng)
+(15 rows)
+
+-- TODO 6: Top 10 customers theo revenue
+SELECT cu.customer_id, cu.full_name, cu.customer_segment, cu.city,
+       COUNT(*)           AS completed_orders,
+       SUM(o.order_total) AS revenue
+FROM core.orders o
+JOIN core.customers cu ON cu.customer_id = o.customer_id
+WHERE o.status = 'completed'
+GROUP BY cu.customer_id, cu.full_name, cu.customer_segment, cu.city
+ORDER BY revenue DESC, cu.customer_id
+LIMIT 10;
+ customer_id |    full_name    | customer_segment |       city       | completed_orders |   revenue    
+-------------+-----------------+------------------+------------------+------------------+--------------
+ CUS000736   | Gordon Rogers   | Standard         | Nha Trang        |               10 | 173654000.00
+ CUS000475   | Carla Lee       | Standard         | Hue              |                8 | 164104000.00
+ CUS000271   | Cindy Blair     | Standard         | Nha Trang        |                9 | 150793500.00
+ CUS000568   | Reginald Austin | Silver           | Can Tho          |                8 | 150558500.00
+ CUS000646   | Ashley Small    | Standard         | Vinh             |                9 | 150469500.00
+ CUS000304   | Roberto Moon    | Standard         | Ho Chi Minh City |               10 | 150294000.00
+ CUS000575   | Jessica Marquez | Gold             | Nha Trang        |               11 | 148920000.00
+ CUS000094   | David Marquez   | Standard         | Vinh             |                8 | 148882000.00
+ CUS000838   | Nicole Clark    | Standard         | Hanoi            |                7 | 143993000.00
+ CUS000920   | Linda Ward      | Gold             | Ho Chi Minh City |                6 | 143088000.00
+(10 rows)
+
+-- TODO 7: Top 10 products theo quantity (đơn completed)
+SELECT p.product_id, p.product_name, c.category_name,
+       SUM(oi.quantity)    AS units_sold,
+       SUM(oi.line_amount) AS revenue
+FROM core.order_items oi
+JOIN core.orders     o ON o.order_id    = oi.order_id
+JOIN core.products   p ON p.product_id  = oi.product_id
+JOIN core.categories c ON c.category_id = p.category_id
+WHERE o.status = 'completed'
+GROUP BY p.product_id, p.product_name, c.category_name
+ORDER BY units_sold DESC, revenue DESC, p.product_id
+LIMIT 10;
+ product_id |      product_name      | category_name | units_sold |   revenue    
+------------+------------------------+---------------+------------+--------------
+ PRD000289  | Product 289 Bag        | Kitchen       |         55 | 199996500.00
+ PRD000375  | Product 375 Commercial | Skincare      |         45 | 208005000.00
+ PRD000185  | Product 185 Left       | Makeup        |         45 |  30996000.00
+ PRD000309  | Product 309 Ability    | Home Decor    |         43 | 297192000.00
+ PRD000360  | Product 360 Eight      | Computers     |         43 | 160792000.00
+ PRD000251  | Product 251 True       | Skincare      |         43 |  30954000.00
+ PRD000018  | Product 018 Few        | Technology    |         42 |  62465000.00
+ PRD000428  | Product 428 Week       | Outdoor       |         41 | 219912000.00
+ PRD000297  | Product 297 Cell       | Skincare      |         40 | 302895000.00
+ PRD000226  | Product 226 Life       | Sportswear    |         40 | 194427000.00
+(10 rows)
+
+-- TODO 8: Payment success rate
+--   = số payment success / tổng số payment (mọi trạng thái).
+--   ROLLUP thêm dòng tổng (payment_method = NULL -> hiển thị 'ALL').
+SELECT COALESCE(payment_method, 'ALL')                       AS payment_method,
+       COUNT(*)                                              AS payments,
+       COUNT(*) FILTER (WHERE payment_status = 'success')    AS success,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE payment_status = 'success')
+             / COUNT(*), 2)                                  AS success_rate_pct
+FROM core.payments
+GROUP BY ROLLUP (payment_method)
+ORDER BY (payment_method IS NULL), success_rate_pct DESC;
+ payment_method | payments | success | success_rate_pct 
+----------------+----------+---------+------------------
+ card           |     1127 |    1027 |            91.13
+ bank_transfer  |     1127 |    1013 |            89.88
+ cash           |     1114 |     999 |            89.68
+ e_wallet       |     1149 |    1016 |            88.42
+ ALL            |     4517 |    4055 |            89.77
+(5 rows)
+
+-- TODO 9: Revenue theo channel
+SELECT channel,
+       COUNT(*)                   AS completed_orders,
+       SUM(order_total)           AS revenue,
+       ROUND(AVG(order_total), 0) AS aov,
+       ROUND(100.0 * SUM(order_total) / SUM(SUM(order_total)) OVER (), 2) AS revenue_pct
+FROM core.orders
+WHERE status = 'completed'
+GROUP BY channel
+ORDER BY revenue DESC;
+  channel   | completed_orders |    revenue     |   aov    | revenue_pct 
+------------+------------------+----------------+----------+-------------
+ mobile_app |             1740 | 21663594500.00 | 12450342 |       45.06
+ web        |             1740 | 21452921000.00 | 12329265 |       44.62
+ social     |              400 |  4961428500.00 | 12403571 |       10.32
+(3 rows)
+
+-- TODO 10: Đối soát SUM(order_total) với tổng item net amount
+--   Tổng toàn bộ đơn (mọi status) + số đơn lệch. Kỳ vọng: diff = 0, mismatched = 0.
+WITH item_net AS (
+    SELECT order_id, SUM(line_amount) AS items_net
+    FROM core.order_items
+    GROUP BY order_id
+)
+SELECT SUM(o.order_total)                              AS sum_order_total,
+       SUM(COALESCE(i.items_net, 0))                   AS sum_item_net,
+       SUM(o.order_total) - SUM(COALESCE(i.items_net, 0)) AS diff,
+       COUNT(*) FILTER (WHERE o.order_total <> COALESCE(i.items_net, 0)) AS mismatched_orders,
+       COUNT(*) FILTER (WHERE i.order_id IS NULL)      AS orders_without_items
+FROM core.orders o
+LEFT JOIN item_net i ON i.order_id = o.order_id;
+ sum_order_total |  sum_item_net  | diff | mismatched_orders | orders_without_items 
+-----------------+----------------+------+-------------------+----------------------
+  61706432000.00 | 61706432000.00 | 0.00 |                 0 |                    0
+(1 row)
+

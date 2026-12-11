@@ -1,0 +1,67 @@
+source               kpi                                                 csv               db  result
+02-5-kpi-db.txt      customers.active                                    956              956  OK
+02-5-kpi-db.txt      orders.completed                                   3880             3880  OK
+02-5-kpi-db.txt      payments.success_rate_pct                         89.77            89.77  OK
+02-5-kpi-db.txt      reconcile.sum_item_net                   61706432000.00   61706432000.00  OK
+02-5-kpi-db.txt      reconcile.sum_order_total                61706432000.00   61706432000.00  OK
+02-5-kpi-db.txt      revenue.aov                                 12391222.68      12391222.68  OK
+02-5-kpi-db.txt      revenue.channel.mobile_app               21663594500.00   21663594500.00  OK
+02-5-kpi-db.txt      revenue.channel.social                    4961428500.00    4961428500.00  OK
+02-5-kpi-db.txt      revenue.channel.web                      21452921000.00   21452921000.00  OK
+02-5-kpi-db.txt      revenue.month.2026-01                     8231711000.00    8231711000.00  OK
+02-5-kpi-db.txt      revenue.month.2026-02                     7058655000.00    7058655000.00  OK
+02-5-kpi-db.txt      revenue.month.2026-03                     8998721500.00    8998721500.00  OK
+02-5-kpi-db.txt      revenue.month.2026-04                     7801828500.00    7801828500.00  OK
+02-5-kpi-db.txt      revenue.month.2026-05                     8230727000.00    8230727000.00  OK
+02-5-kpi-db.txt      revenue.month.2026-06                     7756301000.00    7756301000.00  OK
+02-5-kpi-db.txt      revenue.total                            48077944000.00   48077944000.00  OK
+02-5-kpi-db.txt      rows.categories                                      20               20  OK
+02-5-kpi-db.txt      rows.customers                                     1000             1000  OK
+02-5-kpi-db.txt      rows.order_items                                  12717            12717  OK
+02-5-kpi-db.txt      rows.orders                                        5000             5000  OK
+02-5-kpi-db.txt      rows.payments                                      4517             4517  OK
+02-5-kpi-db.txt      rows.products                                       500              500  OK
+query_results.csv    orders.completed.category.Accessories               558              558  OK
+query_results.csv    orders.completed.category.Business                  485              485  OK
+query_results.csv    orders.completed.category.Computers                 625              625  OK
+query_results.csv    orders.completed.category.Fitness                   587              587  OK
+query_results.csv    orders.completed.category.Furniture                 525              525  OK
+query_results.csv    orders.completed.category.Home Decor                680              680  OK
+query_results.csv    orders.completed.category.Kitchen                   813              813  OK
+query_results.csv    orders.completed.category.Lifestyle                 426              426  OK
+query_results.csv    orders.completed.category.Makeup                    672              672  OK
+query_results.csv    orders.completed.category.Outdoor                   630              630  OK
+query_results.csv    orders.completed.category.Personal Care              604              604  OK
+query_results.csv    orders.completed.category.Phones                    675              675  OK
+query_results.csv    orders.completed.category.Skincare                  824              824  OK
+query_results.csv    orders.completed.category.Sportswear                501              501  OK
+query_results.csv    orders.completed.category.Technology                667              667  OK
+query_results.csv    orders.completed.month.2026-01                      654              654  OK
+query_results.csv    orders.completed.month.2026-02                      590              590  OK
+query_results.csv    orders.completed.month.2026-03                      712              712  OK
+query_results.csv    orders.completed.month.2026-04                      623              623  OK
+query_results.csv    orders.completed.month.2026-05                      675              675  OK
+query_results.csv    orders.completed.month.2026-06                      626              626  OK
+query_results.csv    revenue.category.Accessories              2809430000.00    2809430000.00  OK
+query_results.csv    revenue.category.Business                 2460435500.00    2460435500.00  OK
+query_results.csv    revenue.category.Computers                2810318000.00    2810318000.00  OK
+query_results.csv    revenue.category.Fitness                  3648597000.00    3648597000.00  OK
+query_results.csv    revenue.category.Furniture                2726178000.00    2726178000.00  OK
+query_results.csv    revenue.category.Home Decor               3289578000.00    3289578000.00  OK
+query_results.csv    revenue.category.Kitchen                  4192039000.00    4192039000.00  OK
+query_results.csv    revenue.category.Lifestyle                2304143500.00    2304143500.00  OK
+query_results.csv    revenue.category.Makeup                   3013922500.00    3013922500.00  OK
+query_results.csv    revenue.category.Outdoor                  2873363500.00    2873363500.00  OK
+query_results.csv    revenue.category.Personal Care            3518033500.00    3518033500.00  OK
+query_results.csv    revenue.category.Phones                   3818082500.00    3818082500.00  OK
+query_results.csv    revenue.category.Skincare                 4776238500.00    4776238500.00  OK
+query_results.csv    revenue.category.Sportswear               2816603500.00    2816603500.00  OK
+query_results.csv    revenue.category.Technology               3020981000.00    3020981000.00  OK
+query_results.csv    revenue.month.2026-01                     8231711000.00    8231711000.00  OK
+query_results.csv    revenue.month.2026-02                     7058655000.00    7058655000.00  OK
+query_results.csv    revenue.month.2026-03                     8998721500.00    8998721500.00  OK
+query_results.csv    revenue.month.2026-04                     7801828500.00    7801828500.00  OK
+query_results.csv    revenue.month.2026-05                     8230727000.00    8230727000.00  OK
+query_results.csv    revenue.month.2026-06                     7756301000.00    7756301000.00  OK
+
+Tổng: 64 con số, lệch: 0
