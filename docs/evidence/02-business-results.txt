@@ -1,0 +1,98 @@
+-- Buổi 2 - Phần 1.4: 5 business questions (đề MD01-B2)
+-- Đáp án + nhận xét: docs/answers_02.md
+-- Quy ước: tiền (revenue, chi tiêu, AOV) chỉ tính đơn completed;
+--          đếm số đơn tính mọi đơn đã đặt.
+SET TIME ZONE 'Asia/Ho_Chi_Minh';
+SET
+-- B1: Total revenue tháng 7/2026 là bao nhiêu?
+SELECT COUNT(*)                      AS completed_orders,
+       COALESCE(SUM(order_total), 0) AS revenue_2026_07
+FROM core.orders
+WHERE status = 'completed'
+  AND order_date >= '2026-07-01' AND order_date < '2026-08-01';
+ completed_orders | revenue_2026_07 
+------------------+-----------------
+                0 |               0
+(1 row)
+
+-- B1 (kiểm tra): dữ liệu có đến tháng 7 không?
+SELECT MIN(order_date) AS first_order, MAX(order_date) AS last_order
+FROM core.orders;
+      first_order       |       last_order       
+------------------------+------------------------
+ 2026-01-01 08:31:00+07 | 2026-06-29 22:51:00+07
+(1 row)
+
+-- B2: Customer nào có tổng chi tiêu cao nhất (id + tên + số tiền)?
+SELECT c.customer_id, c.full_name,
+       COUNT(*)           AS completed_orders,
+       SUM(o.order_total) AS total_spent
+FROM core.orders o
+JOIN core.customers c ON c.customer_id = o.customer_id
+WHERE o.status = 'completed'
+GROUP BY c.customer_id, c.full_name
+ORDER BY total_spent DESC
+LIMIT 1;
+ customer_id |   full_name   | completed_orders | total_spent  
+-------------+---------------+------------------+--------------
+ CUS000736   | Gordon Rogers |               10 | 173654000.00
+(1 row)
+
+-- B2 (đối chiếu): nếu tính cả đơn chưa hoàn tất/đã huỷ thì ai đứng đầu?
+SELECT c.customer_id, c.full_name,
+       COUNT(*)                                             AS all_orders,
+       SUM(o.order_total)                                   AS total_all_status,
+       SUM(o.order_total) FILTER (WHERE o.status = 'completed') AS total_completed
+FROM core.orders o
+JOIN core.customers c ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.full_name
+ORDER BY total_all_status DESC
+LIMIT 1;
+ customer_id |    full_name    | all_orders | total_all_status | total_completed 
+-------------+-----------------+------------+------------------+-----------------
+ CUS000575   | Jessica Marquez |         15 |     209701000.00 |    148920000.00
+(1 row)
+
+-- B3: Category nào có số lượng orders cao nhất?
+--     1 đơn có thể có nhiều sản phẩm cùng category -> phải COUNT(DISTINCT order_id).
+SELECT c.category_name,
+       COUNT(DISTINCT o.order_id)                                          AS orders,
+       COUNT(DISTINCT o.order_id) FILTER (WHERE o.status = 'completed')    AS completed_orders,
+       COUNT(*)                                                            AS order_lines
+FROM core.order_items oi
+JOIN core.orders     o ON o.order_id    = oi.order_id
+JOIN core.products   p ON p.product_id  = oi.product_id
+JOIN core.categories c ON c.category_id = p.category_id
+GROUP BY c.category_name
+ORDER BY orders DESC
+LIMIT 3;
+ category_name | orders | completed_orders | order_lines 
+---------------+--------+------------------+-------------
+ Kitchen       |   1046 |              813 |        1143
+ Skincare      |   1039 |              824 |        1144
+ Phones        |    883 |              675 |         959
+(3 rows)
+
+-- B4: Average order value (AOV) là bao nhiêu?
+SELECT COUNT(*)                   AS completed_orders,
+       SUM(order_total)           AS revenue,
+       ROUND(AVG(order_total), 2) AS aov
+FROM core.orders
+WHERE status = 'completed';
+ completed_orders |    revenue     |     aov     
+------------------+----------------+-------------
+             3880 | 48077944000.00 | 12391222.68
+(1 row)
+
+-- B5: Có bao nhiêu customers có hơn 3 orders?
+SELECT
+    (SELECT COUNT(*) FROM (SELECT customer_id FROM core.orders
+                           GROUP BY customer_id HAVING COUNT(*) > 3) x) AS customers_gt3_orders,
+    (SELECT COUNT(*) FROM (SELECT customer_id FROM core.orders
+                           WHERE status = 'completed'
+                           GROUP BY customer_id HAVING COUNT(*) > 3) x) AS customers_gt3_completed;
+ customers_gt3_orders | customers_gt3_completed 
+----------------------+-------------------------
+                  719 |                     530
+(1 row)
+
