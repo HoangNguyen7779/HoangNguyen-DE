@@ -2,6 +2,7 @@
 
 SQL chạy được: [`sql/student/02_business_answers.sql`](../sql/student/02_business_answers.sql).
 Output: [`docs/evidence/02-business-results.txt`](evidence/02-business-results.txt).
+Ảnh DBeaver: `docs/evidence/02-business-b1.png` … `02-business-b5.png`, kèm `02-business-b1-check.png` (khoảng ngày của dữ liệu) và `02-business-b2-check.png` (đối chiếu khi tính mọi status).
 
 **Quy ước** (theo `docs/business_requirements.md`):
 - Tiền (revenue, chi tiêu, AOV): chỉ tính đơn `status = 'completed'`.
