@@ -47,6 +47,36 @@ Hướng dẫn từng bước: [`docs/lab02_guide.md`](docs/lab02_guide.md).
 
 Schema `core` được căn lại theo tên cột của seed data (chi tiết ở mục 1a của hướng dẫn).
 
+## Session 03 – SQL nâng cao: Customer Analytics & Cohort
+
+Toàn bộ query nằm trong [`sql/student/03_cte_window_cohort.sql`](sql/student/03_cte_window_cohort.sql), chia phần `-- [1.1]` … `-- [2.2]`.
+
+| Task (đề MD01-B3) | Comment trong file SQL | Minh chứng |
+|---|---|---|
+| 1.1 CTE | `-- CTE1` … `-- CTE5` (CTE3 = nested CTEs) | `docs/evidence/03-cte-results.txt` |
+| 1.2 Window | `-- W1` … `-- W5` (W2a/W2b: RANK vs DENSE_RANK) | `docs/evidence/03-window-results.txt` |
+| 1.3 RFM | `-- RFM` | [`docs/customer_rfm.csv`](docs/customer_rfm.csv) (973 khách) |
+| 1.4 Cohort | `-- Cohort` | [`docs/cohort_retention.csv`](docs/cohort_retention.csv), `docs/evidence/03-cohort-results.txt`, `docs/evidence/03-cohort.png`, [`docs/reflection_03.md`](docs/reflection_03.md) |
+| Bonus 2.1 | `-- Bonus RFM` (NTILE 1-5, `rfm_segment`, LTV) | `docs/evidence/03-rfm-segments.csv` |
+| Bonus 2.2 | `-- Bonus timeseries` (MoM, MA 7/30 ngày) | `docs/evidence/03-timeseries.txt` (kèm nhận xét) |
+
+Quy ước: tiền và "khách mua" chỉ tính đơn `completed`; giờ Việt Nam. Ngưỡng Low/Medium/High (500/2000) của
+CTE2 hiểu theo USD, quy đổi 1 USD ≈ 25.000 VND (12,5tr / 50tr), vì dữ liệu tính bằng VND.
+
+Chạy lại minh chứng (Git Bash, thư mục gốc repo):
+
+```bash
+S=sql/student/03_cte_window_cohort.sql; E=docs/evidence
+scripts/run_sql.sh -s 1.1 -n 10 $S $E/03-cte-results.txt
+scripts/run_sql.sh -s 1.2 -n 5  $S $E/03-window-results.txt
+scripts/run_sql.sh -s 1.4       $S $E/03-cohort-results.txt
+scripts/run_sql.sh -s 1.3       $S docs/customer_rfm.csv --csv -q
+scripts/run_sql.sh -s 1.4       $S /tmp/c.csv --csv -q && cut -d, -f1,3- /tmp/c.csv > docs/cohort_retention.csv
+scripts/run_sql.sh -s 2.1       $S /tmp/s.csv --csv -q && head -21 /tmp/s.csv > $E/03-rfm-segments.csv
+scripts/run_sql.sh -s 2.2 -n 35 $S $E/03-timeseries.txt   # rồi thêm lại phần NHẬN XÉT cuối file
+python scripts/cohort_heatmap.py                          # cần matplotlib -> docs/evidence/03-cohort.png
+```
+
 ## Khởi động nhanh
 
 ```powershell

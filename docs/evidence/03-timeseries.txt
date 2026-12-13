@@ -1,0 +1,124 @@
+-- Buổi 3: SQL nâng cao - Customer Analytics & Cohort (đề MD01-B3)
+--   Phần [1.1] CTE1-CTE5      CTE refactoring
+--   Phần [1.2] W1-W5          Window functions
+--   Phần [1.3] RFM            Recency / Frequency / Monetary
+--   Phần [1.4] Cohort         Retention theo tháng
+--   Phần [2.1] Bonus RFM      Score 1-5, rfm_segment, LTV
+--   Phần [2.2] Bonus timeseries  MoM growth, moving average 7/30 ngày
+--
+-- Tên cột: đề dùng total_amount -> schema core dùng orders.order_total.
+--
+-- Quy ước dùng chung (giống buổi 2, theo docs/business_requirements.md):
+--   Tiền (spending, AOV, revenue, monetary): chỉ tính đơn status = 'completed'.
+--   "Khách mua" trong RFM / cohort: cũng chỉ tính đơn completed
+--     (đơn cancelled/pending chưa phải giao dịch thật).
+--   Đếm số đơn đã đặt (CTE3): tính mọi status.
+--   Ngày/tháng theo giờ Việt Nam.
+--   Dữ liệu: đơn từ 01/2026 đến 06/2026 -> 6 cohort tháng (M0..M5).
+SET TIME ZONE 'Asia/Ho_Chi_Minh';
+SET
+-- [2.2] ==================== BONUS TIMESERIES ====================
+-- Bonus timeseries (a): doanh thu theo tháng + MoM growth = (this - prev) / prev.
+WITH monthly AS (
+    SELECT DATE_TRUNC('month', order_date)::date AS month,
+           SUM(order_total)                      AS revenue
+    FROM core.orders
+    WHERE status = 'completed'
+    GROUP BY month
+)
+SELECT TO_CHAR(month, 'YYYY-MM')                               AS month,
+       revenue,
+       LAG(revenue) OVER (ORDER BY month)                      AS prev_revenue,
+       ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month))
+             / LAG(revenue) OVER (ORDER BY month), 2)          AS mom_growth_pct
+FROM monthly
+ORDER BY month;
+  month  |    revenue    | prev_revenue  | mom_growth_pct 
+---------+---------------+---------------+----------------
+ 2026-01 | 8231711000.00 |               |               
+ 2026-02 | 7058655000.00 | 8231711000.00 |         -14.25
+ 2026-03 | 8998721500.00 | 7058655000.00 |          27.48
+ 2026-04 | 7801828500.00 | 8998721500.00 |         -13.30
+ 2026-05 | 8230727000.00 | 7801828500.00 |           5.50
+ 2026-06 | 7756301000.00 | 8230727000.00 |          -5.76
+(6 rows)
+
+-- Bonus timeseries (b): doanh thu theo ngày + moving average 7 ngày / 30 ngày.
+--   generate_series lấp các ngày không có đơn bằng 0, để "7 dòng" đúng là 7 ngày lịch.
+--   Những ngày đầu chưa đủ 7/30 ngày thì trung bình trên số ngày hiện có
+--   (days_in_ma30 cho biết cửa sổ đã đủ 30 ngày chưa).
+WITH bounds AS (
+    SELECT MIN(order_date)::date AS d0, MAX(order_date)::date AS d1
+    FROM core.orders
+    WHERE status = 'completed'
+),
+days AS (
+    SELECT generate_series(d0, d1, INTERVAL '1 day')::date AS day
+    FROM bounds
+),
+daily AS (
+    SELECT d.day,
+           COALESCE(SUM(o.order_total), 0) AS revenue
+    FROM days d
+    LEFT JOIN core.orders o
+      ON o.order_date::date = d.day
+     AND o.status = 'completed'
+    GROUP BY d.day
+)
+SELECT day,
+       revenue,
+       ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 6  PRECEDING AND CURRENT ROW), 0) AS ma_7d,
+       ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 29 PRECEDING AND CURRENT ROW), 0) AS ma_30d,
+       COUNT(*)            OVER (ORDER BY day ROWS BETWEEN 29 PRECEDING AND CURRENT ROW)    AS days_in_ma30
+FROM daily
+ORDER BY day;
+    day     |   revenue    |   ma_7d   |  ma_30d   | days_in_ma30 
+------------+--------------+-----------+-----------+--------------
+ 2026-01-01 | 425190000.00 | 425190000 | 425190000 |            1
+ 2026-01-02 | 230449000.00 | 327819500 | 327819500 |            2
+ 2026-01-03 | 283324500.00 | 312987833 | 312987833 |            3
+ 2026-01-04 | 230661500.00 | 292406250 | 292406250 |            4
+ 2026-01-05 | 245938000.00 | 283112600 | 283112600 |            5
+ 2026-01-06 | 308840500.00 | 287400583 | 287400583 |            6
+ 2026-01-07 | 284626500.00 | 287004286 | 287004286 |            7
+ 2026-01-08 | 201907000.00 | 255106714 | 276367125 |            8
+ 2026-01-09 | 213809500.00 | 252729643 | 269416278 |            9
+ 2026-01-10 | 376477500.00 | 266037214 | 280122400 |           10
+ 2026-01-11 | 241885000.00 | 267640571 | 276646273 |           11
+ 2026-01-12 | 319121500.00 | 278095357 | 280185875 |           12
+ 2026-01-13 | 239832500.00 | 268237071 | 277081769 |           13
+ 2026-01-14 | 209606500.00 | 257519929 | 272262107 |           14
+ 2026-01-15 | 191189000.00 | 255988786 | 266857233 |           15
+ 2026-01-16 | 431968500.00 | 287154357 | 277176688 |           16
+ 2026-01-17 | 293735000.00 | 275334000 | 278150706 |           17
+ 2026-01-18 | 185167500.00 | 267231500 | 272984972 |           18
+ 2026-01-19 | 156291500.00 | 243970071 | 266843211 |           19
+ 2026-01-20 | 237355000.00 | 243616143 | 265368800 |           20
+ 2026-01-21 | 260466000.00 | 250881786 | 265135333 |           21
+ 2026-01-22 | 347790000.00 | 273253357 | 268892364 |           22
+ 2026-01-23 | 150856500.00 | 233094500 | 263760370 |           23
+ 2026-01-24 | 205681500.00 | 220515429 | 261340417 |           24
+ 2026-01-25 | 234870000.00 | 227615786 | 260281600 |           25
+ 2026-01-26 | 219380000.00 | 236628429 | 258708462 |           26
+ 2026-01-27 | 436801500.00 | 265120786 | 265304500 |           27
+ 2026-01-28 | 268403000.00 | 266254643 | 265415161 |           28
+ 2026-01-29 | 189540000.00 | 243647500 | 262798776 |           29
+ 2026-01-30 | 349951500.00 | 272089643 | 265703867 |           30
+ 2026-01-31 | 260595000.00 | 279934429 | 260217367 |           30
+ 2026-02-01 | 181874500.00 | 272363643 | 258598217 |           30
+ 2026-02-02 | 260405500.00 | 278224429 | 257834250 |           30
+ 2026-02-03 | 302634500.00 | 259057714 | 260233350 |           30
+ 2026-02-04 | 120435000.00 | 237919429 | 256049917 |           30
+   ... (rút gọn, bỏ 145 dòng)
+(180 rows)
+
+
+==================== NHẬN XÉT ====================
+- Tăng mạnh nhất: 2026-03, MoM +27,48% (7,06 tỷ -> 9,00 tỷ). Số đơn completed tăng
+  từ 590 lên 712 (+21%), AOV cũng nhích từ 11,96tr lên 12,64tr. Một phần là do
+  tháng 2 chỉ có 28 ngày (nền thấp), phần còn lại là lượng đơn tăng thật.
+- Giảm mạnh nhất: 2026-02, MoM -14,25%. Chủ yếu vì tháng ngắn (28 ngày), có thể thêm
+  ảnh hưởng Tết (17/02/2026); AOV giảm nhẹ (12,59tr -> 11,96tr). Tháng 4 giảm -13,30% là "hồi về mức bình
+  thường" sau đỉnh tháng 3 (623 đơn, AOV gần như không đổi).
+- MA 7 ngày dao động mạnh theo từng tuần; MA 30 ngày chỉ dao động trong khoảng 243-298 triệu/ngày,
+  cho thấy doanh thu ổn định, không có xu hướng tăng/giảm dài hạn trong 6 tháng.
