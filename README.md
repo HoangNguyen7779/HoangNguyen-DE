@@ -53,12 +53,15 @@ Toàn bộ query nằm trong [`sql/student/03_cte_window_cohort.sql`](sql/studen
 
 | Task (đề MD01-B3) | Comment trong file SQL | Minh chứng |
 |---|---|---|
-| 1.1 CTE | `-- CTE1` … `-- CTE5` (CTE3 = nested CTEs) | `docs/evidence/03-cte-results.txt` |
-| 1.2 Window | `-- W1` … `-- W5` (W2a/W2b: RANK vs DENSE_RANK) | `docs/evidence/03-window-results.txt` |
-| 1.3 RFM | `-- RFM` | [`docs/customer_rfm.csv`](docs/customer_rfm.csv) (973 khách) |
-| 1.4 Cohort | `-- Cohort` | [`docs/cohort_retention.csv`](docs/cohort_retention.csv), `docs/evidence/03-cohort-results.txt`, `docs/evidence/03-cohort.png`, [`docs/reflection_03.md`](docs/reflection_03.md) |
-| Bonus 2.1 | `-- Bonus RFM` (NTILE 1-5, `rfm_segment`, LTV) | `docs/evidence/03-rfm-segments.csv` |
-| Bonus 2.2 | `-- Bonus timeseries` (MoM, MA 7/30 ngày) | `docs/evidence/03-timeseries.txt` (kèm nhận xét) |
+| 1.1 CTE | `-- CTE1` … `-- CTE5` (CTE3 = nested CTEs) | `docs/evidence/03-cte-results.txt`, ảnh DBeaver `03-cte1.png` … `03-cte5.png` |
+| 1.2 Window | `-- W1` … `-- W5` (W2a/W2b: RANK vs DENSE_RANK) | `docs/evidence/03-window-results.txt`, ảnh DBeaver `03-w1.png`, `03-w2a.png`, `03-w2b.png`, `03-w3.png` … `03-w5.png` |
+| 1.3 RFM | `-- RFM` | [`docs/customer_rfm.csv`](docs/customer_rfm.csv) (973 khách), ảnh DBeaver `03-rfm.png` |
+| 1.4 Cohort | `-- Cohort` | [`docs/cohort_retention.csv`](docs/cohort_retention.csv), `docs/evidence/03-cohort-results.txt`, ảnh DBeaver `03-cohort-dbeaver.png`, heatmap Excel `docs/evidence/03-cohort.png` (file gốc [`docs/cohort_retention_heatmap.xlsx`](docs/cohort_retention_heatmap.xlsx), conditional formatting color scale), [`docs/reflection_03.md`](docs/reflection_03.md) |
+| Bonus 2.1 | `-- Bonus RFM` (NTILE 1-5, `rfm_segment`, LTV) | `docs/evidence/03-rfm-segments.csv`, ảnh DBeaver `03-bonus-rfm.png` |
+| Bonus 2.2 | `-- Bonus timeseries` (MoM, MA 7/30 ngày) | `docs/evidence/03-timeseries.txt` (kèm nhận xét), ảnh DBeaver `03-bonus-ts-monthly.png`, `03-bonus-ts-daily.png` |
+
+Ảnh DBeaver chụp ngày 14/12/2026, nên `recency_days` trong ảnh và trong 2 file CSV RFM tính đến ngày đó
+(Recency dùng `CURRENT_DATE`, chạy lại ngày khác sẽ tăng tương ứng).
 
 Quy ước: tiền và "khách mua" chỉ tính đơn `completed`; giờ Việt Nam. Ngưỡng Low/Medium/High (500/2000) của
 CTE2 hiểu theo USD, quy đổi 1 USD ≈ 25.000 VND (12,5tr / 50tr), vì dữ liệu tính bằng VND.
@@ -74,7 +77,7 @@ scripts/run_sql.sh -s 1.3       $S docs/customer_rfm.csv --csv -q
 scripts/run_sql.sh -s 1.4       $S /tmp/c.csv --csv -q && cut -d, -f1,3- /tmp/c.csv > docs/cohort_retention.csv
 scripts/run_sql.sh -s 2.1       $S /tmp/s.csv --csv -q && head -21 /tmp/s.csv > $E/03-rfm-segments.csv
 scripts/run_sql.sh -s 2.2 -n 35 $S $E/03-timeseries.txt   # rồi thêm lại phần NHẬN XÉT cuối file
-python scripts/cohort_heatmap.py                          # cần matplotlib -> docs/evidence/03-cohort.png
+python scripts/cohort_heatmap.py   # bản vẽ bằng matplotlib (dự phòng) -> docs/evidence/03-cohort-python.png
 ```
 
 ## Khởi động nhanh

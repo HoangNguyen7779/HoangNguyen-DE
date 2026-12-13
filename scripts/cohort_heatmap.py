@@ -1,4 +1,4 @@
-"""Vẽ heatmap cohort retention từ docs/cohort_retention.csv -> docs/evidence/03-cohort.png.
+"""Vẽ heatmap cohort retention từ docs/cohort_retention.csv -> docs/evidence/03-cohort-python.png.
 
     python scripts/cohort_heatmap.py [csv] [png]
 
@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 src = sys.argv[1] if len(sys.argv) > 1 else "docs/cohort_retention.csv"
-dst = sys.argv[2] if len(sys.argv) > 2 else "docs/evidence/03-cohort.png"
+dst = sys.argv[2] if len(sys.argv) > 2 else "docs/evidence/03-cohort-python.png"
 # Số khách mỗi cohort (cột cohort_size của query -- Cohort, xem 03-cohort-results.txt)
 sizes = {"2026-01": 479, "2026-02": 219, "2026-03": 158, "2026-04": 60, "2026-05": 42, "2026-06": 15}
 
