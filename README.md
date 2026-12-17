@@ -107,8 +107,9 @@ scripts/run_sql.sh sql/student/04_bonus_scd.sql     $E/04-scd.txt  # chạy SAU 
 scripts/perf_04.sh 7                                               # in bảng ms, ghi docs/mart_performance/04-explain-raw.txt
 ```
 
-Ảnh `04-star-schema.png` và `04-describe.png` được render từ HTML bằng Edge headless (nội dung `\d` là output
-psql thật). Có thể thay bằng ảnh chụp DBeaver ERD nếu cần.
+Ảnh `04-describe.png` chụp từ DBeaver (Properties › Columns / Constraints / Foreign Keys của `dim_date` và
+`fact_sales`, tương đương `\d`). Ảnh `04-star-schema.png` được render từ HTML bằng Edge headless; bản dạng code
+ở `database/sales_mart.dbml`.
 
 ## Khởi động nhanh
 
