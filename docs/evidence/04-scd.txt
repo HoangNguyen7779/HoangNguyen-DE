@@ -1,0 +1,211 @@
+-- Lab 04 - Bonus 2.1 (a): SCD Type 2 cho mart.dim_product
+-- Chạy SAU 04_data_mart.sql. Output demo: docs/evidence/04-scd.txt
+--
+--   scripts/run_sql.sh sql/student/04_bonus_scd.sql docs/evidence/04-scd.txt
+--
+-- Ý tưởng: khi thuộc tính "theo dõi lịch sử" của sản phẩm đổi (unit_price, cost_price, category_id,
+-- product_status), KHÔNG ghi đè dòng cũ mà:
+--   1. đóng phiên bản hiện tại: valid_to = ngày hiệu lực - 1, is_current = false
+--   2. thêm phiên bản mới: product_key mới, valid_from = ngày hiệu lực, valid_to = 9999-12-31, is_current = true
+-- Fact cũ vẫn trỏ product_key cũ -> báo cáo quá khứ giữ đúng thuộc tính lúc bán;
+-- fact mới lookup theo (product_id, ngày bán BETWEEN valid_from AND valid_to).
+-- product_name sửa chính tả thì ghi đè (Type 1) - không cần lịch sử.
+--
+-- Demo: PRD000297 (top 1 revenue ở KPI3) tăng giá 7.950.000 -> 8.745.000 (+10%) từ 01/07/2026,
+-- tức ngay sau ngày cuối của dữ liệu (29/06/2026), nên mọi fact hiện có thuộc phiên bản cũ.
+-- Thay đổi được giả lập ở bảng staging (bản trích xuất products ngày 01/07), KHÔNG sửa core.products
+-- để OLTP giữ nguyên (các đối soát Lab 02 vẫn đúng).
+--
+-- Chạy lại được: bước merge chỉ tác động khi giá trong staging khác phiên bản hiện tại,
+-- nên lần chạy thứ 2 không tạo thêm phiên bản (xem bước 5).
+-- Lưu ý: [LOAD] của 04_data_mart.sql là full refresh -> chạy lại sẽ xoá lịch sử, cần chạy lại file này.
+SET TIME ZONE 'Asia/Ho_Chi_Minh';
+SET
+-- [SCD.DDL] ==================================================================
+-- Thêm 3 cột SCD2. Dòng đang có trở thành phiên bản đầu tiên: hiệu lực "từ đầu" (1900-01-01) tới "mãi mãi".
+ALTER TABLE mart.dim_product
+    ADD COLUMN IF NOT EXISTS valid_from DATE    NOT NULL DEFAULT DATE '1900-01-01',
+    ADD COLUMN IF NOT EXISTS valid_to   DATE    NOT NULL DEFAULT DATE '9999-12-31',
+    ADD COLUMN IF NOT EXISTS is_current BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE
+-- product_id không còn UNIQUE (1 sản phẩm nhiều phiên bản) -> thay bằng:
+--   UNIQUE (product_id, valid_from)       : mỗi phiên bản bắt đầu 1 ngày khác nhau
+--   UNIQUE (product_id) WHERE is_current  : mỗi sản phẩm đúng 1 phiên bản hiện tại
+ALTER TABLE mart.dim_product DROP CONSTRAINT IF EXISTS dim_product_product_id_key;
+ALTER TABLE
+ALTER TABLE mart.dim_product DROP CONSTRAINT IF EXISTS uq_dim_product_version;
+NOTICE:  constraint "uq_dim_product_version" of relation "dim_product" does not exist, skipping
+ALTER TABLE
+ALTER TABLE mart.dim_product ADD CONSTRAINT uq_dim_product_version UNIQUE (product_id, valid_from);
+ALTER TABLE
+ALTER TABLE mart.dim_product DROP CONSTRAINT IF EXISTS ck_dim_product_valid_range;
+NOTICE:  constraint "ck_dim_product_valid_range" of relation "dim_product" does not exist, skipping
+ALTER TABLE
+ALTER TABLE mart.dim_product ADD CONSTRAINT ck_dim_product_valid_range CHECK (valid_from <= valid_to);
+ALTER TABLE
+CREATE UNIQUE INDEX IF NOT EXISTS uq_dim_product_current
+    ON mart.dim_product (product_id) WHERE is_current;
+CREATE INDEX
+\d mart.dim_product
+                                                Table "mart.dim_product"
+     Column      |          Type          | Collation | Nullable |                        Default                        
+-----------------+------------------------+-----------+----------+-------------------------------------------------------
+ product_key     | integer                |           | not null | nextval('mart.dim_product_product_key_seq'::regclass)
+ product_id      | character varying(10)  |           | not null | 
+ product_name    | character varying(200) |           | not null | 
+ category_id     | character varying(10)  |           | not null | 
+ category        | character varying(100) |           | not null | 
+ parent_category | character varying(100) |           | not null | 
+ unit_price      | numeric(12,2)          |           | not null | 
+ cost_price      | numeric(12,2)          |           | not null | 
+ product_status  | character varying(20)  |           | not null | 
+ valid_from      | date                   |           | not null | '1900-01-01'::date
+ valid_to        | date                   |           | not null | '9999-12-31'::date
+ is_current      | boolean                |           | not null | true
+Indexes:
+    "dim_product_pkey" PRIMARY KEY, btree (product_key)
+    "idx_dim_product_category" btree (category)
+    "uq_dim_product_current" UNIQUE, btree (product_id) WHERE is_current
+    "uq_dim_product_version" UNIQUE CONSTRAINT, btree (product_id, valid_from)
+Check constraints:
+    "ck_dim_product_valid_range" CHECK (valid_from <= valid_to)
+Referenced by:
+    TABLE "mart.fact_sales" CONSTRAINT "fact_sales_product_key_fkey" FOREIGN KEY (product_key) REFERENCES mart.dim_product(product_key)
+
+-- [SCD.DEMO] =================================================================
+-- Bước 1: TRƯỚC khi đổi giá - 1 phiên bản, toàn bộ fact của PRD000297 trỏ về key này.
+SELECT product_key, product_id, unit_price, valid_from, valid_to, is_current
+FROM mart.dim_product WHERE product_id = 'PRD000297' ORDER BY valid_from;
+ product_key | product_id | unit_price | valid_from |  valid_to  | is_current 
+-------------+------------+------------+------------+------------+------------
+         297 | PRD000297  | 7950000.00 | 1900-01-01 | 9999-12-31 | t
+(1 row)
+
+SELECT f.product_key, COUNT(*) AS fact_rows, SUM(f.revenue) AS revenue_all_status
+FROM mart.fact_sales f
+JOIN mart.dim_product p ON p.product_key = f.product_key
+WHERE p.product_id = 'PRD000297'
+GROUP BY f.product_key;
+ product_key | fact_rows | revenue_all_status 
+-------------+-----------+--------------------
+         297 |        37 |       380010000.00
+(1 row)
+
+-- Bước 2: staging = bản trích xuất products ngày 01/07/2026 (giả lập PRD000297 đã tăng giá ở nguồn).
+CREATE TEMP TABLE stg_product AS
+SELECT p.product_id, p.product_name, p.category_id,
+       c.category_name                         AS category,
+       COALESCE(pc.category_name, c.category_name) AS parent_category,
+       p.unit_price, p.cost_price, p.status    AS product_status,
+       DATE '2026-07-01'                       AS effective_date
+FROM core.products p
+JOIN core.categories c       ON c.category_id  = p.category_id
+LEFT JOIN core.categories pc ON pc.category_id = c.parent_category_id;
+SELECT 500
+UPDATE stg_product SET unit_price = 8745000.00 WHERE product_id = 'PRD000297';
+UPDATE 1
+-- Bước 3: SCD2 merge (logic dùng chung cho mọi sản phẩm, không hard-code PRD000297).
+--   3a. Đóng phiên bản hiện tại của các sản phẩm có thuộc tính Type 2 thay đổi.
+UPDATE mart.dim_product d
+SET valid_to   = s.effective_date - 1,
+    is_current = FALSE
+FROM stg_product s
+WHERE d.product_id = s.product_id
+  AND d.is_current
+  AND (d.unit_price, d.cost_price, d.category_id, d.product_status)
+      IS DISTINCT FROM (s.unit_price, s.cost_price, s.category_id, s.product_status);
+UPDATE 1
+--   3b. Thêm phiên bản mới cho sản phẩm không còn dòng is_current (vừa bị đóng ở 3a, hoặc sản phẩm mới).
+INSERT INTO mart.dim_product
+       (product_id, product_name, category_id, category, parent_category,
+        unit_price, cost_price, product_status, valid_from, valid_to, is_current)
+SELECT s.product_id, s.product_name, s.category_id, s.category, s.parent_category,
+       s.unit_price, s.cost_price, s.product_status,
+       CASE WHEN EXISTS (SELECT 1 FROM mart.dim_product d WHERE d.product_id = s.product_id)
+            THEN s.effective_date ELSE DATE '1900-01-01' END,
+       DATE '9999-12-31', TRUE
+FROM stg_product s
+WHERE NOT EXISTS (SELECT 1 FROM mart.dim_product d
+                  WHERE d.product_id = s.product_id AND d.is_current);
+INSERT 0 1
+-- Bước 4: SAU khi đổi giá - 2 phiên bản liền mạch (valid_to cũ + 1 = valid_from mới), chỉ 1 dòng current.
+SELECT product_key, product_id, unit_price, valid_from, valid_to, is_current
+FROM mart.dim_product WHERE product_id = 'PRD000297' ORDER BY valid_from;
+ product_key | product_id | unit_price | valid_from |  valid_to  | is_current 
+-------------+------------+------------+------------+------------+------------
+         297 | PRD000297  | 7950000.00 | 1900-01-01 | 2026-06-30 | f
+         501 | PRD000297  | 8745000.00 | 2026-07-01 | 9999-12-31 | t
+(2 rows)
+
+SELECT COUNT(*) AS dim_rows,
+       COUNT(*) FILTER (WHERE is_current) AS current_rows,
+       COUNT(DISTINCT product_id)         AS products
+FROM mart.dim_product;
+ dim_rows | current_rows | products 
+----------+--------------+----------
+      501 |          500 |      500
+(1 row)
+
+-- Fact lịch sử KHÔNG đổi: vẫn trỏ product_key cũ (giá lúc bán 7.950.000).
+SELECT f.product_key, p.unit_price AS dim_price, p.is_current,
+       COUNT(*) AS fact_rows, MIN(f.unit_price) AS sold_price, SUM(f.revenue) AS revenue_all_status
+FROM mart.fact_sales f
+JOIN mart.dim_product p ON p.product_key = f.product_key
+WHERE p.product_id = 'PRD000297'
+GROUP BY f.product_key, p.unit_price, p.is_current;
+ product_key | dim_price  | is_current | fact_rows | sold_price | revenue_all_status 
+-------------+------------+------------+-----------+------------+--------------------
+         297 | 7950000.00 | f          |        37 | 7950000.00 |       380010000.00
+(1 row)
+
+-- Point-in-time lookup: dòng fact mới sẽ lấy product_key nào? (đây là JOIN dùng khi load fact incremental)
+SELECT x.sale_date, p.product_key, p.unit_price, p.is_current
+FROM (VALUES (DATE '2026-03-15'), (DATE '2026-06-30'), (DATE '2026-07-01'), (DATE '2026-07-05')) AS x(sale_date)
+JOIN mart.dim_product p
+  ON p.product_id = 'PRD000297'
+ AND x.sale_date BETWEEN p.valid_from AND p.valid_to
+ORDER BY x.sale_date;
+ sale_date  | product_key | unit_price | is_current 
+------------+-------------+------------+------------
+ 2026-03-15 |         297 | 7950000.00 | f
+ 2026-06-30 |         297 | 7950000.00 | f
+ 2026-07-01 |         501 | 8745000.00 | t
+ 2026-07-05 |         501 | 8745000.00 | t
+(4 rows)
+
+-- KPI theo sản phẩm vẫn đúng khi GROUP BY natural key (gộp mọi phiên bản): khớp KPI3 = 302.895.000.
+SELECT p.product_id, COUNT(DISTINCT p.product_key) AS versions, SUM(f.revenue) AS revenue_completed
+FROM mart.fact_sales f
+JOIN mart.dim_product p      ON p.product_key      = f.product_key
+JOIN mart.dim_order_status s ON s.order_status_key = f.order_status_key
+WHERE s.is_revenue AND p.product_id = 'PRD000297'
+GROUP BY p.product_id;
+ product_id | versions | revenue_completed 
+------------+----------+-------------------
+ PRD000297  |        1 |      302895000.00
+(1 row)
+
+-- Bước 5: chạy lại merge với cùng staging -> 0 dòng bị đóng, 0 dòng thêm (idempotent).
+UPDATE mart.dim_product d
+SET valid_to = s.effective_date - 1, is_current = FALSE
+FROM stg_product s
+WHERE d.product_id = s.product_id AND d.is_current
+  AND (d.unit_price, d.cost_price, d.category_id, d.product_status)
+      IS DISTINCT FROM (s.unit_price, s.cost_price, s.category_id, s.product_status);
+UPDATE 0
+SELECT COUNT(*) AS dim_rows_after_rerun FROM mart.dim_product;
+ dim_rows_after_rerun 
+----------------------
+                  501
+(1 row)
+
+
+======================================================================
+KẾT LUẬN DEMO SCD TYPE 2 (PRD000297 tăng giá 7.950.000 -> 8.745.000 từ 01/07/2026)
+- Trước: 1 phiên bản (product_key 297, 1900-01-01 .. 9999-12-31, is_current = t), 37 dòng fact.
+- Merge: UPDATE 1 (đóng key 297: valid_to = 2026-06-30, is_current = f) + INSERT 0 1 (key 501,
+  valid_from = 2026-07-01, giá 8.745.000, is_current = t). dim_product: 501 dòng / 500 sản phẩm / 500 current.
+- 37 dòng fact lịch sử vẫn trỏ key 297, giá lúc bán 7.950.000 -> báo cáo quá khứ không bị đổi.
+- Lookup theo ngày bán: 15/03 và 30/06 -> key 297 (giá cũ); 01/07 và 05/07 -> key 501 (giá mới).
+- GROUP BY product_id vẫn ra 302.895.000 (khớp KPI3).
+- Chạy lại merge: UPDATE 0, dim vẫn 501 dòng -> idempotent.

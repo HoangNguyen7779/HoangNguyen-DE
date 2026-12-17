@@ -1,0 +1,35 @@
+Lab 04 - 1.2: log chạy phần -- [DDL] của sql/student/04_data_mart.sql trên DB test
+(trước đó: DROP SCHEMA IF EXISTS mart CASCADE -> schema mart trống)
+Lệnh: scripts/run_sql.sh -s DDL sql/student/04_data_mart.sql docs/evidence/04-ddl-log.txt --echo-errors
+----------------------------------------------------------------------
+SET
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMENT
+----------------------------------------------------------------------
+Kiểm tra sau khi chạy: \dt mart.*
+               List of relations
+ Schema |        Name        | Type  |  Owner  
+--------+--------------------+-------+---------
+ mart   | dim_customer       | table | de_user
+ mart   | dim_date           | table | de_user
+ mart   | dim_order_status   | table | de_user
+ mart   | dim_payment_method | table | de_user
+ mart   | dim_product        | table | de_user
+ mart   | fact_sales         | table | de_user
+(6 rows)
+
+Số dòng CREATE TABLE: 6, số dòng ERROR: 0

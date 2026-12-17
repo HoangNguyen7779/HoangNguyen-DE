@@ -80,6 +80,36 @@ scripts/run_sql.sh -s 2.2 -n 35 $S $E/03-timeseries.txt   # rồi thêm lại ph
 python scripts/cohort_heatmap.py   # bản vẽ bằng matplotlib (dự phòng) -> docs/evidence/03-cohort-python.png
 ```
 
+## Session 04 – Thiết kế & xây dựng Sales Data Mart
+
+Star schema trong schema `mart`: 1 fact (`fact_sales`, **GRAIN: one row per order_item**) + 5 dim
+(`dim_date`, `dim_customer`, `dim_product`, `dim_payment_method`, `dim_order_status`), load từ OLTP `core`.
+Sơ đồ dạng code: [`database/sales_mart.dbml`](database/sales_mart.dbml).
+
+| Task (đề MD01-B4) | SQL | Minh chứng |
+|---|---|---|
+| 1.1 Design (grain + DDL + comment) | [`04_data_mart.sql`](sql/student/04_data_mart.sql) đầu file `-- GRAIN:` + phần `-- [DDL]` | `docs/evidence/04-star-schema.png` |
+| 1.2 Implementation | phần `-- [DDL]` | `docs/evidence/04-ddl-log.txt` (6 `CREATE TABLE`, 0 `ERROR`), `04-describe.png` (`\d dim_date`, `\d fact_sales`) |
+| 1.3 Loading | phần `-- [LOAD]` (LOAD 1…5) + `-- [VERIFY]` | `docs/evidence/04-rowcounts.txt`: fact_sales = 12.717 = order_items, revenue OLTP = Mart = 61.706.432.000, diff = 0 |
+| 1.4 KPI từ mart | [`04_kpi_from_mart.sql`](sql/student/04_kpi_from_mart.sql) `-- [KPI1]` … `-- [KPI5]` | [`docs/answers_04.md`](docs/answers_04.md), `docs/evidence/04-kpi-results.txt` |
+| Bonus 2.1 SCD Type 2 `dim_product` | [`04_bonus_scd.sql`](sql/student/04_bonus_scd.sql) | `docs/evidence/04-scd.txt` (PRD000297 đổi giá → 2 phiên bản) |
+| Bonus 2.2 Performance | [`04_perf.sql`](sql/student/04_perf.sql), [`scripts/perf_04.sh`](scripts/perf_04.sh) | [`docs/mart_performance/04-perf.md`](docs/mart_performance/04-perf.md) (mart nhanh hơn 1,5–2 lần), `04-explain-raw.txt` |
+
+Chạy lại (Git Bash, thư mục gốc repo, theo thứ tự):
+
+```bash
+S=sql/student/04_data_mart.sql; E=docs/evidence
+scripts/run_sql.sh -s DDL    $S $E/04-ddl-log.txt --echo-errors   # rồi thêm lại phần đầu/cuối của log
+scripts/run_sql.sh -s LOAD   $S /tmp/04-load.txt --echo-errors    # full refresh: TRUNCATE + nạp lại
+scripts/run_sql.sh -s VERIFY $S /tmp/04-verify.txt                # bảng row counts + đối soát
+scripts/run_sql.sh sql/student/04_kpi_from_mart.sql $E/04-kpi-results.txt
+scripts/run_sql.sh sql/student/04_bonus_scd.sql     $E/04-scd.txt  # chạy SAU LOAD (LOAD xoá lịch sử SCD)
+scripts/perf_04.sh 7                                               # in bảng ms, ghi docs/mart_performance/04-explain-raw.txt
+```
+
+Ảnh `04-star-schema.png` và `04-describe.png` được render từ HTML bằng Edge headless (nội dung `\d` là output
+psql thật). Có thể thay bằng ảnh chụp DBeaver ERD nếu cần.
+
 ## Khởi động nhanh
 
 ```powershell

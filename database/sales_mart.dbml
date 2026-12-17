@@ -1,0 +1,74 @@
+// Lab 04 - Sales Data Mart (star schema, schema mart)
+// Dán vào https://dbdiagram.io để xem sơ đồ. Ảnh: docs/evidence/04-star-schema.png
+// GRAIN fact_sales: one row per order_item
+
+Table mart.fact_sales {
+  sales_key bigserial [pk]
+  date_key integer [not null, ref: > mart.dim_date.date_key]
+  customer_key integer [not null, ref: > mart.dim_customer.customer_key]
+  product_key integer [not null, ref: > mart.dim_product.product_key]
+  payment_method_key integer [not null, ref: > mart.dim_payment_method.payment_method_key]
+  order_status_key integer [not null, ref: > mart.dim_order_status.order_status_key]
+  order_id varchar(10) [not null, note: 'degenerate dimension']
+  order_item_id varchar(12) [not null, unique, note: 'degenerate dimension']
+  quantity integer [not null]
+  unit_price numeric(12,2) [not null]
+  gross_amount numeric(12,2) [not null, note: 'quantity * unit_price']
+  discount numeric(12,2) [not null, default: 0]
+  revenue numeric(12,2) [not null, note: 'gross_amount - discount']
+  Note: 'GRAIN: one row per order_item'
+}
+
+Table mart.dim_date {
+  date_key integer [pk, note: 'YYYYMMDD']
+  full_date date [not null, unique]
+  year smallint
+  quarter smallint
+  month smallint
+  month_name varchar(10)
+  year_month char(7)
+  week_of_year smallint
+  day_of_month smallint
+  day_of_week smallint
+  day_name varchar(10)
+  is_weekend boolean
+}
+
+Table mart.dim_customer {
+  customer_key serial [pk]
+  customer_id varchar(10) [not null, unique]
+  full_name varchar(150)
+  city varchar(100)
+  region varchar(20)
+  customer_segment varchar(30)
+  status varchar(20)
+  created_date date
+}
+
+Table mart.dim_product {
+  product_key serial [pk]
+  product_id varchar(10) [not null, unique]
+  product_name varchar(200)
+  category_id varchar(10)
+  category varchar(100)
+  parent_category varchar(100)
+  unit_price numeric(12,2)
+  cost_price numeric(12,2)
+  product_status varchar(20)
+}
+
+Table mart.dim_payment_method {
+  payment_method_key serial [pk, note: '0 = unknown']
+  payment_method varchar(20) [not null, unique]
+  method_name varchar(50)
+  is_cashless boolean
+}
+
+Table mart.dim_order_status {
+  order_status_key serial [pk]
+  status_code varchar(20) [not null, unique]
+  status_name varchar(50)
+  sort_order smallint
+  is_revenue boolean
+  is_final boolean
+}

@@ -1,0 +1,75 @@
+Lab 04 - 1.3 Data Loading: row counts + đối soát OLTP <-> Mart
+SQL: sql/student/04_data_mart.sql (phần -- [LOAD] và -- [VERIFY])
+
+TÓM TẮT
+dim_date=180, dim_customer=1000, dim_product=500, dim_payment_method=5, dim_order_status=5, fact_sales=12717
+oltp_revenue=61706432000.00, mart_revenue=61706432000.00, diff=0.00
+  (mọi status; riêng completed: oltp=48077944000.00, mart=48077944000.00, diff=0.00)
+
+GIẢI THÍCH
+- diff = 0 vì fact.revenue = quantity * unit_price - discount, đúng công thức của
+  order_items.line_amount, và orders.order_total = SUM(line_amount) với mọi đơn (kiểm B1 ở Lab 02).
+  Fact load đủ 12717/12717 order_item (không dòng nào rơi do thiếu dim), không làm tròn
+  (NUMERIC(12,2) giữ nguyên 2 số lẻ như OLTP).
+- Nếu đối soát bằng gross_amount thì lệch 65562040000.00 - 61706432000.00 = 3855608000.00
+  = đúng tổng discount. Tức là chênh lệch duy nhất có thể gặp là do discount.
+- SUM(payments.amount, status = success) = 50226895500.00 nhỏ hơn order_total vì 483 đơn chưa có
+  payment (trong mart trỏ về payment_method 'unknown', revenue 6111823500.00) và các payment
+  failed/pending/refunded. Vì vậy revenue lấy từ order_items, không lấy từ payments.
+- dim_date = 180 ngày = 01/01/2026 .. 29/06/2026 (giờ VN), sinh liên tục kể cả ngày không có đơn.
+- dim_payment_method = 4 method thực tế + 1 dòng 'unknown' (key 0).
+
+LOG LOAD (scripts/run_sql.sh -s LOAD ... --echo-errors)
+SET
+BEGIN
+TRUNCATE TABLE
+INSERT 0 180
+INSERT 0 1000
+INSERT 0 500
+INSERT 0 1
+INSERT 0 4
+INSERT 0 5
+INSERT 0 12717
+COMMIT
+ANALYZE
+
+OUTPUT VERIFY (scripts/run_sql.sh -s VERIFY ...)
+SET
+     table_name     | mart_rows | oltp_rows |                oltp_source                 
+--------------------+-----------+-----------+--------------------------------------------
+ dim_date           |       180 |       180 | so ngay MIN..MAX(order_date)
+ dim_customer       |      1000 |      1000 | core.customers
+ dim_product        |       500 |       500 | core.products
+ dim_payment_method |         5 |         5 | DISTINCT payments.payment_method + unknown
+ dim_order_status   |         5 |         5 | core.order_status
+ fact_sales         |     12717 |     12717 | core.order_items
+(6 rows)
+
+  status   | oltp_orders | mart_orders |  oltp_revenue  |  mart_revenue  | diff 
+-----------+-------------+-------------+----------------+----------------+------
+ cancelled |         246 |         246 |  2986191500.00 |  2986191500.00 | 0.00
+ completed |        3880 |        3880 | 48077944000.00 | 48077944000.00 | 0.00
+ confirmed |         266 |         266 |  3129764500.00 |  3129764500.00 | 0.00
+ pending   |         147 |         147 |  1835276500.00 |  1835276500.00 | 0.00
+ shipped   |         461 |         461 |  5677255500.00 |  5677255500.00 | 0.00
+ TOTAL     |        5000 |        5000 | 61706432000.00 | 61706432000.00 | 0.00
+(6 rows)
+
+                     item                      |     amount     
+-----------------------------------------------+----------------
+ mart gross_amount (chua tru discount)         | 65562040000.00
+ mart discount                                 |  3855608000.00
+ mart revenue = gross - discount               | 61706432000.00
+ oltp SUM(orders.order_total)                  | 61706432000.00
+ oltp SUM(payments.amount) status=success      | 50226895500.00
+ mart revenue cua don payment_method = unknown |  6111823500.00
+(6 rows)
+
+               check_name                | bad_rows 
+-----------------------------------------+----------
+ fact rows khong khop dim_date           |        0
+ order_item OLTP chua load vao fact      |        0
+ fact.revenue <> order_items.line_amount |        0
+ order_item_id trung trong fact          |        0
+(4 rows)
+
