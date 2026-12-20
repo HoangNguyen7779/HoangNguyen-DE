@@ -1,0 +1,12 @@
+# Session 05 - 1.2 read_dataset() | input_dir=data\incremental\day_2026-07-01
+
+[SUCCESS] customers_daily.csv: 100 rows x 10 cols
+[SUCCESS] products_daily.csv: 50 rows x 9 cols
+[SUCCESS] orders_daily.csv: 600 rows x 10 cols
+[SUCCESS] order_items_daily.csv: 1533 rows x 9 cols
+[SUCCESS] payments_daily.json: 536 rows x 9 cols
+
+# Demo bắt lỗi
+[ERROR] missing.csv -> FileNotFoundError: Missing file: D:\md1-bk\data\incremental\day_2026-07-01\missing.csv
+[ERROR] customers.xlsx -> ValueError: Unsupported file: C:\Users\admin\AppData\Local\Temp\tmpa8ihojfz\customers.xlsx
+[ERROR] empty.csv -> ValueError: Empty dataset: C:\Users\admin\AppData\Local\Temp\tmpa8ihojfz\empty.csv

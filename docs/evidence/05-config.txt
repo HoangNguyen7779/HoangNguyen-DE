@@ -1,0 +1,12 @@
+# Session 05 - 1.1 SETTINGS (mật khẩu DB và API key được che khi in)
+$ python -c "from src.config import SETTINGS; print(SETTINGS) ..."
+SETTINGS(root=D:\md1-bk, database_url=postgresql+psycopg://de_user:***@localhost:5432/ecommerce, api_url=http://localhost:8000, api_key=***, raw_dir=D:\md1-bk\data\raw, staging_dir=D:\md1-bk\data\staging, reject_dir=D:\md1-bk\data\reject, metadata_dir=D:\md1-bk\metadata, report_dir=D:\md1-bk\reports)
+
+root          WindowsPath  isinstance(Path)=True
+raw_dir       WindowsPath  isinstance(Path)=True
+staging_dir   WindowsPath  isinstance(Path)=True
+reject_dir    WindowsPath  isinstance(Path)=True
+metadata_dir  WindowsPath  isinstance(Path)=True
+report_dir    WindowsPath  isinstance(Path)=True
+
+frozen check: SETTINGS.raw_dir = ... -> FrozenInstanceError: cannot assign to field 'raw_dir'

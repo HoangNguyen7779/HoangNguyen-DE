@@ -111,6 +111,39 @@ scripts/perf_04.sh 7                                               # in bảng m
 `fact_sales`, tương đương `\d`). Ảnh `04-star-schema.png` được render từ HTML bằng Edge headless; bản dạng code
 ở `database/sales_mart.dbml`.
 
+## Session 05 – Python cơ bản cho Data Pipeline (RAW → STAGING)
+
+Dữ liệu batch `data/incremental/day_2026-07-01/` và `requirements.txt` lấy từ `lab_05.zip`; các stub Buổi 6–8 (`api_client`, `database`, `load_postgres`, `pipeline`, `quality_report`, `refresh_mart`, `validators/`) được chép từ `starter/src/` vào `src/` và để nguyên cho các buổi sau.
+
+Kết quả trên batch: customers 100, products 50, orders 600, order_items 1533, payments 536 dòng; 0 missing, 0 duplicate; staging giữ nguyên số dòng, toàn bộ enum sau chuẩn hóa nằm trong tập CHECK của Postgres; md5 5 file RAW không đổi.
+
+| Task (đề MD01-B5) | Code | Minh chứng (`docs/evidence/`) |
+|---|---|---|
+| 1.1 Env & Config | [`src/config.py`](src/config.py), [`.env.example`](.env.example), [`requirements.txt`](requirements.txt) | `05-env-setup.txt`, `05-config.txt` |
+| 1.2 Extract CSV/JSON | `read_dataset()` trong [`src/extract_files.py`](src/extract_files.py) | `05-extract.txt` |
+| 1.3 Profiling | `profile()` trong `src/extract_files.py` | `05-profiling.txt` |
+| 1.4 Normalize | `normalize()` trong [`src/transform.py`](src/transform.py) | `05-normalize.txt` |
+| 1.5 Logging | `get_logger()` trong [`src/logger.py`](src/logger.py) | `05-logging.txt` (bản chép `logs/pipeline.log`; thư mục `logs/` bị gitignore) |
+| Bonus 2.1 Runner | [`scripts/run_file_pipeline.py`](scripts/run_file_pipeline.py) | `05-staging-runner.txt` |
+| Bonus 2.2 Pytest | [`tests/test_extract.py`](tests/test_extract.py), [`tests/test_transform.py`](tests/test_transform.py) (14 test) | `05-pytest.txt` |
+
+Một số lựa chọn khác/chi tiết hơn so với đề:
+
+- CSV đọc với `dtype=str` để RAW giữ nguyên giá trị gốc (vd. `phone` không mất số 0 đầu); ép kiểu để `normalize()` lo.
+- `to_datetime(..., format="mixed")` để mỗi giá trị được parse riêng, không bị coerce âm thầm thành NaT khi các dòng khác định dạng với dòng đầu.
+- Log ghi vào `<repo>/logs/pipeline.log` (neo theo `SETTINGS.root`) thay vì `Path("logs")` tương đối với thư mục đang đứng.
+- Runner lưu thêm profile JSON vào `metadata/` và so md5 file input trước/sau để chứng minh RAW không đổi.
+
+Chạy lại (Git Bash, thư mục gốc repo):
+
+```bash
+py -3.11 -m venv .venv && source .venv/Scripts/activate
+pip install -r requirements.txt
+python scripts/run_file_pipeline.py                 # mặc định --input-dir data/incremental/day_2026-07-01
+pytest tests/test_extract.py tests/test_transform.py -v
+python scripts/make_evidence_05.py                  # sinh 05-extract/profiling/normalize/staging-runner/logging
+```
+
 ## Khởi động nhanh
 
 ```powershell

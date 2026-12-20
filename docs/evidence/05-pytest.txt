@@ -1,0 +1,23 @@
+$ pytest tests/test_extract.py tests/test_transform.py -v
+============================= test session starts =============================
+platform win32 -- Python 3.11.5, pytest-8.4.2, pluggy-1.7.0 -- D:\md1-bk\.venv\Scripts\python.exe
+rootdir: D:\md1-bk
+plugins: anyio-4.16.0
+collecting ... collected 14 items
+
+tests/test_extract.py::test_read_csv_success PASSED                      [  7%]
+tests/test_extract.py::test_read_csv_with_bom PASSED                     [ 14%]
+tests/test_extract.py::test_read_json_nested_data[list] PASSED           [ 21%]
+tests/test_extract.py::test_read_json_nested_data[wrapped_data] PASSED   [ 28%]
+tests/test_extract.py::test_read_file_not_found PASSED                   [ 35%]
+tests/test_extract.py::test_unsupported_file_extension PASSED            [ 42%]
+tests/test_extract.py::test_read_empty_dataset[zero_bytes] PASSED        [ 50%]
+tests/test_extract.py::test_read_empty_dataset[header_only] PASSED       [ 57%]
+tests/test_extract.py::test_profile_metrics PASSED                       [ 64%]
+tests/test_extract.py::test_profile_mixed_types_does_not_crash PASSED    [ 71%]
+tests/test_transform.py::test_normalize_raw_immutability PASSED          [ 78%]
+tests/test_transform.py::test_normalize_columns_lowercase_and_trimmed PASSED [ 85%]
+tests/test_transform.py::test_normalize_strings_and_enums PASSED         [ 92%]
+tests/test_transform.py::test_normalize_numeric_and_datetime PASSED      [100%]
+
+============================= 14 passed in 1.69s ==============================

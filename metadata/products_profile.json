@@ -1,0 +1,26 @@
+{
+  "rows": 50,
+  "columns": [
+    "product_id",
+    "category_id",
+    "product_name",
+    "unit_price",
+    "cost_price",
+    "status",
+    "source_system",
+    "created_at",
+    "updated_at"
+  ],
+  "missing": {
+    "product_id": 0,
+    "category_id": 0,
+    "product_name": 0,
+    "unit_price": 0,
+    "cost_price": 0,
+    "status": 0,
+    "source_system": 0,
+    "created_at": 0,
+    "updated_at": 0
+  },
+  "duplicates": 0
+}

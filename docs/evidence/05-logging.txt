@@ -1,0 +1,34 @@
+# Session 05 - 1.5 trích logs/pipeline.log (2 handler: console + file, INFO + ERROR)
+# Nội dung dưới đây là file log thật sau khi chạy make_evidence_05.py (extract + runner).
+
+2026-12-20 22:22:53,670 | INFO | pipeline | read_dataset ok | dataset=customers_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\customers_daily.csv | rows=100 | cols=10
+2026-12-20 22:22:53,676 | INFO | pipeline | read_dataset ok | dataset=products_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\products_daily.csv | rows=50 | cols=9
+2026-12-20 22:22:53,684 | INFO | pipeline | read_dataset ok | dataset=orders_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\orders_daily.csv | rows=600 | cols=10
+2026-12-20 22:22:53,697 | INFO | pipeline | read_dataset ok | dataset=order_items_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\order_items_daily.csv | rows=1533 | cols=9
+2026-12-20 22:22:53,702 | INFO | pipeline | read_dataset ok | dataset=payments_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\payments_daily.json | rows=536 | cols=9
+2026-12-20 22:22:53,708 | ERROR | pipeline | read_dataset failed | dataset=missing | path=D:\md1-bk\data\incremental\day_2026-07-01\missing.csv | FileNotFoundError: Missing file: D:\md1-bk\data\incremental\day_2026-07-01\missing.csv
+2026-12-20 22:22:53,708 | ERROR | pipeline | read_dataset failed | dataset=customers | path=C:\Users\admin\AppData\Local\Temp\tmpa8ihojfz\customers.xlsx | ValueError: Unsupported file: C:\Users\admin\AppData\Local\Temp\tmpa8ihojfz\customers.xlsx
+2026-12-20 22:22:53,714 | ERROR | pipeline | read_dataset failed | dataset=empty | path=C:\Users\admin\AppData\Local\Temp\tmpa8ihojfz\empty.csv | ValueError: Empty dataset: C:\Users\admin\AppData\Local\Temp\tmpa8ihojfz\empty.csv
+2026-12-20 22:22:55,792 | INFO | pipeline | pipeline start | input_dir=D:\md1-bk\data\incremental\day_2026-07-01 | output_dir=D:\md1-bk\data\staging
+2026-12-20 22:22:55,813 | INFO | pipeline | read_dataset ok | dataset=customers_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\customers_daily.csv | rows=100 | cols=10
+2026-12-20 22:22:55,819 | INFO | pipeline | profile | dataset=customers | rows=100 | cols=10 | missing_total=0 | duplicates=0
+2026-12-20 22:22:55,855 | INFO | pipeline | staging written | dataset=customers | input_rows=100 | output_rows=100 | path=D:\md1-bk\data\staging\customers_clean.csv
+2026-12-20 22:22:55,861 | INFO | pipeline | read_dataset ok | dataset=products_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\products_daily.csv | rows=50 | cols=9
+2026-12-20 22:22:55,864 | INFO | pipeline | profile | dataset=products | rows=50 | cols=9 | missing_total=0 | duplicates=0
+2026-12-20 22:22:55,881 | INFO | pipeline | staging written | dataset=products | input_rows=50 | output_rows=50 | path=D:\md1-bk\data\staging\products_clean.csv
+2026-12-20 22:22:55,890 | INFO | pipeline | read_dataset ok | dataset=orders_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\orders_daily.csv | rows=600 | cols=10
+2026-12-20 22:22:55,895 | INFO | pipeline | profile | dataset=orders | rows=600 | cols=10 | missing_total=0 | duplicates=0
+2026-12-20 22:22:55,954 | INFO | pipeline | staging written | dataset=orders | input_rows=600 | output_rows=600 | path=D:\md1-bk\data\staging\orders_clean.csv
+2026-12-20 22:22:55,967 | INFO | pipeline | read_dataset ok | dataset=order_items_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\order_items_daily.csv | rows=1533 | cols=9
+2026-12-20 22:22:55,972 | INFO | pipeline | profile | dataset=order_items | rows=1533 | cols=9 | missing_total=0 | duplicates=0
+2026-12-20 22:22:56,054 | INFO | pipeline | staging written | dataset=order_items | input_rows=1533 | output_rows=1533 | path=D:\md1-bk\data\staging\order_items_clean.csv
+2026-12-20 22:22:56,061 | INFO | pipeline | read_dataset ok | dataset=payments_daily | path=D:\md1-bk\data\incremental\day_2026-07-01\payments_daily.json | rows=536 | cols=9
+2026-12-20 22:22:56,070 | INFO | pipeline | profile | dataset=payments | rows=536 | cols=9 | missing_total=0 | duplicates=0
+2026-12-20 22:22:56,145 | INFO | pipeline | staging written | dataset=payments | input_rows=536 | output_rows=536 | path=D:\md1-bk\data\staging\payments_clean.csv
+2026-12-20 22:22:56,148 | INFO | pipeline | RAW immutability ok | 5 input files unchanged (md5 before == after)
+2026-12-20 22:22:56,148 | INFO | pipeline |   md5 d2d2e6ebe60da9fdbcc7ba8b4e242995 customers_daily.csv
+2026-12-20 22:22:56,148 | INFO | pipeline |   md5 268c722da84d2e69ae7a87fa827cef8a order_items_daily.csv
+2026-12-20 22:22:56,148 | INFO | pipeline |   md5 6cdfe5d50f933919749d540264ac49eb orders_daily.csv
+2026-12-20 22:22:56,148 | INFO | pipeline |   md5 c1f2d8845befc93287dae9c97bac3fea payments_daily.json
+2026-12-20 22:22:56,148 | INFO | pipeline |   md5 701d37f93e6cd1f6ce340a56bab5467f products_daily.csv
+2026-12-20 22:22:56,148 | INFO | pipeline | pipeline done | succeeded=5 | failed=none

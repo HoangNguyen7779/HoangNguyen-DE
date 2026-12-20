@@ -1,0 +1,26 @@
+{
+  "rows": 536,
+  "columns": [
+    "payment_id",
+    "order_id",
+    "payment_date",
+    "payment_method",
+    "payment_status",
+    "amount",
+    "source_system",
+    "created_at",
+    "updated_at"
+  ],
+  "missing": {
+    "payment_id": 0,
+    "order_id": 0,
+    "payment_date": 0,
+    "payment_method": 0,
+    "payment_status": 0,
+    "amount": 0,
+    "source_system": 0,
+    "created_at": 0,
+    "updated_at": 0
+  },
+  "duplicates": 0
+}

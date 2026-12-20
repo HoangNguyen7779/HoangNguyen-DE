@@ -1,0 +1,28 @@
+{
+  "rows": 600,
+  "columns": [
+    "order_id",
+    "customer_id",
+    "order_date",
+    "status",
+    "shipping_city",
+    "channel",
+    "order_total",
+    "source_system",
+    "created_at",
+    "updated_at"
+  ],
+  "missing": {
+    "order_id": 0,
+    "customer_id": 0,
+    "order_date": 0,
+    "status": 0,
+    "shipping_city": 0,
+    "channel": 0,
+    "order_total": 0,
+    "source_system": 0,
+    "created_at": 0,
+    "updated_at": 0
+  },
+  "duplicates": 0
+}

@@ -1,0 +1,28 @@
+{
+  "rows": 100,
+  "columns": [
+    "customer_id",
+    "full_name",
+    "email",
+    "phone",
+    "city",
+    "customer_segment",
+    "status",
+    "source_system",
+    "created_at",
+    "updated_at"
+  ],
+  "missing": {
+    "customer_id": 0,
+    "full_name": 0,
+    "email": 0,
+    "phone": 0,
+    "city": 0,
+    "customer_segment": 0,
+    "status": 0,
+    "source_system": 0,
+    "created_at": 0,
+    "updated_at": 0
+  },
+  "duplicates": 0
+}
