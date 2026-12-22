@@ -1,0 +1,52 @@
+# Session 06 - Bài 3: pagination + RAW capture (Run 1)
+# run_id=20261222T153929080612Z | page_size=100
+
+2026-12-22 22:39:29,080 | INFO | pipeline | api ingest start | run_id=20261222T153929080612Z | resources=['customers', 'products', 'orders', 'order-items', 'payments'] | incremental=False
+2026-12-22 22:39:29,109 | INFO | pipeline | fetch page | resource=customers | page=1 | rows=100 | total_so_far=100 | has_next=False
+2026-12-22 22:39:29,109 | INFO | pipeline | fetch done | resource=customers | pages=1 | rows=100 | api_total=100
+2026-12-22 22:39:29,122 | INFO | pipeline | RAW saved | resource=customers | rows=100 | path=data/raw/20261222T153929080612Z/customers.json
+2026-12-22 22:39:29,352 | INFO | pipeline | fetch page | resource=products | page=1 | rows=50 | total_so_far=50 | has_next=False
+2026-12-22 22:39:29,353 | INFO | pipeline | fetch done | resource=products | pages=1 | rows=50 | api_total=50
+2026-12-22 22:39:29,358 | INFO | pipeline | RAW saved | resource=products | rows=50 | path=data/raw/20261222T153929080612Z/products.json
+2026-12-22 22:39:29,487 | INFO | pipeline | fetch page | resource=orders | page=1 | rows=100 | total_so_far=100 | has_next=True
+2026-12-22 22:39:29,514 | INFO | pipeline | fetch page | resource=orders | page=2 | rows=100 | total_so_far=200 | has_next=True
+2026-12-22 22:39:29,542 | INFO | pipeline | fetch page | resource=orders | page=3 | rows=100 | total_so_far=300 | has_next=True
+2026-12-22 22:39:29,570 | INFO | pipeline | fetch page | resource=orders | page=4 | rows=100 | total_so_far=400 | has_next=True
+2026-12-22 22:39:29,597 | INFO | pipeline | fetch page | resource=orders | page=5 | rows=100 | total_so_far=500 | has_next=True
+2026-12-22 22:39:29,640 | INFO | pipeline | fetch page | resource=orders | page=6 | rows=100 | total_so_far=600 | has_next=False
+2026-12-22 22:39:29,640 | INFO | pipeline | fetch done | resource=orders | pages=6 | rows=600 | api_total=600
+2026-12-22 22:39:29,665 | INFO | pipeline | RAW saved | resource=orders | rows=600 | path=data/raw/20261222T153929080612Z/orders.json
+2026-12-22 22:39:29,960 | INFO | pipeline | fetch page | resource=order-items | page=1 | rows=100 | total_so_far=100 | has_next=True
+2026-12-22 22:39:29,994 | INFO | pipeline | fetch page | resource=order-items | page=2 | rows=100 | total_so_far=200 | has_next=True
+2026-12-22 22:39:30,042 | INFO | pipeline | fetch page | resource=order-items | page=3 | rows=100 | total_so_far=300 | has_next=True
+2026-12-22 22:39:30,075 | INFO | pipeline | fetch page | resource=order-items | page=4 | rows=100 | total_so_far=400 | has_next=True
+2026-12-22 22:39:30,131 | INFO | pipeline | fetch page | resource=order-items | page=5 | rows=100 | total_so_far=500 | has_next=True
+2026-12-22 22:39:30,168 | INFO | pipeline | fetch page | resource=order-items | page=6 | rows=100 | total_so_far=600 | has_next=True
+2026-12-22 22:39:30,222 | INFO | pipeline | fetch page | resource=order-items | page=7 | rows=100 | total_so_far=700 | has_next=True
+2026-12-22 22:39:30,269 | INFO | pipeline | fetch page | resource=order-items | page=8 | rows=100 | total_so_far=800 | has_next=True
+2026-12-22 22:39:30,316 | INFO | pipeline | fetch page | resource=order-items | page=9 | rows=100 | total_so_far=900 | has_next=True
+2026-12-22 22:39:30,349 | INFO | pipeline | fetch page | resource=order-items | page=10 | rows=100 | total_so_far=1000 | has_next=True
+2026-12-22 22:39:30,394 | INFO | pipeline | fetch page | resource=order-items | page=11 | rows=100 | total_so_far=1100 | has_next=True
+2026-12-22 22:39:30,427 | INFO | pipeline | fetch page | resource=order-items | page=12 | rows=100 | total_so_far=1200 | has_next=True
+2026-12-22 22:39:30,473 | INFO | pipeline | fetch page | resource=order-items | page=13 | rows=100 | total_so_far=1300 | has_next=True
+2026-12-22 22:39:30,506 | INFO | pipeline | fetch page | resource=order-items | page=14 | rows=100 | total_so_far=1400 | has_next=True
+2026-12-22 22:39:30,549 | INFO | pipeline | fetch page | resource=order-items | page=15 | rows=100 | total_so_far=1500 | has_next=True
+2026-12-22 22:39:30,591 | INFO | pipeline | fetch page | resource=order-items | page=16 | rows=33 | total_so_far=1533 | has_next=False
+2026-12-22 22:39:30,591 | INFO | pipeline | fetch done | resource=order-items | pages=16 | rows=1533 | api_total=1533
+2026-12-22 22:39:30,647 | INFO | pipeline | RAW saved | resource=order-items | rows=1533 | path=data/raw/20261222T153929080612Z/order-items.json
+2026-12-22 22:39:31,159 | INFO | pipeline | fetch page | resource=payments | page=1 | rows=100 | total_so_far=100 | has_next=True
+2026-12-22 22:39:31,185 | INFO | pipeline | fetch page | resource=payments | page=2 | rows=100 | total_so_far=200 | has_next=True
+2026-12-22 22:39:31,228 | INFO | pipeline | fetch page | resource=payments | page=3 | rows=100 | total_so_far=300 | has_next=True
+2026-12-22 22:39:31,254 | INFO | pipeline | fetch page | resource=payments | page=4 | rows=100 | total_so_far=400 | has_next=True
+2026-12-22 22:39:31,279 | INFO | pipeline | fetch page | resource=payments | page=5 | rows=100 | total_so_far=500 | has_next=True
+2026-12-22 22:39:31,301 | INFO | pipeline | fetch page | resource=payments | page=6 | rows=36 | total_so_far=536 | has_next=False
+2026-12-22 22:39:31,301 | INFO | pipeline | fetch done | resource=payments | pages=6 | rows=536 | api_total=536
+2026-12-22 22:39:31,324 | INFO | pipeline | RAW saved | resource=payments | rows=536 | path=data/raw/20261222T153929080612Z/payments.json
+2026-12-22 22:39:31,540 | INFO | pipeline | api ingest done | run_id=20261222T153929080612Z
+
+# Tổng kết
+resource=customers   pages=1 rows=100   RAW=data/raw/20261222T153929080612Z/customers.json
+resource=products    pages=1 rows=50    RAW=data/raw/20261222T153929080612Z/products.json
+resource=orders      pages=6 rows=600   RAW=data/raw/20261222T153929080612Z/orders.json
+resource=order-items pages=16 rows=1533  RAW=data/raw/20261222T153929080612Z/order-items.json
+resource=payments    pages=6 rows=536   RAW=data/raw/20261222T153929080612Z/payments.json

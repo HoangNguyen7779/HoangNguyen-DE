@@ -1,0 +1,22 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.5, pytest-8.4.2, pluggy-1.7.0 -- <repo>\.venv\Scripts\python.exe
+rootdir: <repo>
+plugins: anyio-4.16.0
+collecting ... collected 14 items
+
+tests/test_api_client.py::test_pagination_collects_all_pages_and_stops_on_has_next_false PASSED [  7%]
+tests/test_api_client.py::test_updated_after_is_passed_as_query_param PASSED [ 14%]
+tests/test_api_client.py::test_retry_then_success PASSED                 [ 21%]
+tests/test_api_client.py::test_exhausted_retries_raise_runtime_error_with_cause PASSED [ 28%]
+tests/test_api_client.py::test_bad_json_is_retried PASSED                [ 35%]
+tests/test_api_client.py::test_client_errors_are_not_retried[401-Invalid API key] PASSED [ 42%]
+tests/test_api_client.py::test_client_errors_are_not_retried[400-updated_after must be ISO 8601] PASSED [ 50%]
+tests/test_api_client.py::test_api_key_never_logged PASSED               [ 57%]
+tests/test_load_postgres.py::test_pk_mapping_matches_core_schema PASSED  [ 64%]
+tests/test_load_postgres.py::test_build_upsert_sql_updates_all_but_pk_and_error_code PASSED [ 71%]
+tests/test_load_postgres.py::test_build_upsert_sql_requires_pk PASSED    [ 78%]
+tests/test_load_postgres.py::test_to_records_converts_missing_and_numpy_values PASSED [ 85%]
+tests/test_load_postgres.py::test_upsert_rejects_unknown_table PASSED    [ 92%]
+tests/test_load_postgres.py::test_save_raw_is_immutable_and_roundtrips PASSED [100%]
+
+============================= 14 passed in 2.42s ==============================

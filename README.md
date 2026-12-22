@@ -144,6 +144,55 @@ pytest tests/test_extract.py tests/test_transform.py -v
 python scripts/make_evidence_05.py                  # sinh 05-extract/profiling/normalize/staging-runner/logging
 ```
 
+## Session 06 – Data Ingestion từ REST API (pagination, retry, RAW, upsert)
+
+Mock API (`mock_api/`), `labs/session_06.md` và `HUONG_DAN_GIAO_LAB.md` lấy từ `lab_06.zip`. Đề chi tiết: MD01-B6.
+
+Luồng: `fetch_all_pages()` → `data/raw/<run_id>/<resource>.json` → `normalize()` (đọc lại từ file RAW) → `upsert_dataframe()` vào `core.*` → ghi watermark `metadata/pipeline_state.json`.
+
+| Bài (đề MD01-B6) | Code / tài liệu | Minh chứng (`docs/evidence/`) |
+|---|---|---|
+| 1. API exploration | [`docs/api_docs.md`](docs/api_docs.md) | `06-explore-log.txt` |
+| 2. HTTP client: timeout, retry, backoff | `fetch_page()` trong [`src/api_client.py`](src/api_client.py) | `06-retry-log.txt` |
+| 3. Pagination + RAW | `fetch_all_pages()`, `save_raw()` / `ingest_api()` trong [`src/pipeline.py`](src/pipeline.py) | `06-fetch-log.txt`, [`data/raw/20261222T153929080612Z/orders.json`](data/raw/20261222T153929080612Z/orders.json) |
+| 4. UPSERT | `upsert_dataframe()` trong [`src/load_postgres.py`](src/load_postgres.py) | `06-upsert-log.txt` (kèm demo rollback) |
+| 5. Idempotency | [`docs/idempotency_test.md`](docs/idempotency_test.md) | `06-idempotency.txt` |
+| Lab bước 7: watermark | `read_state()` / `write_state()` trong `src/pipeline.py`, [`metadata/pipeline_state.json`](metadata/pipeline_state.json) | `--incremental` trả 0 dòng sau khi đã nạp |
+| Unit test | [`tests/test_api_client.py`](tests/test_api_client.py), [`tests/test_load_postgres.py`](tests/test_load_postgres.py) (14 test, không cần API/DB) | `06-pytest.txt` |
+
+Kết quả Run 1 trên DB đã có seed:
+
+| Bảng | Đọc từ API | Thêm mới | Cập nhật | Số dòng trong `core` |
+|---|---:|---:|---:|---:|
+| customers | 100 | 50 | 50 | 1050 |
+| products | 50 | 20 | 30 | 520 |
+| orders | 600 (6 trang) | 600 | 0 | 5600 |
+| order_items | 1533 (16 trang) | 1533 | 0 | 14250 |
+| payments | 536 (6 trang) | 536 | 0 | 5053 |
+
+Run 2 với cùng payload: thêm mới 0, cập nhật toàn bộ, số dòng giữ nguyên.
+
+Một số lựa chọn khác hoặc chi tiết hơn so với đề:
+
+- **4xx không retry.** 400/401/422 gọi lại vẫn sai, nên ném `NonRetryableAPIError` (lớp con của `RuntimeError`) ngay. Chỉ retry khi mất kết nối, timeout, 5xx, 429 hoặc JSON hỏng.
+- **Đếm `max_retries`.** `max_retries=3` là 3 lần *thử lại* sau lần gọi đầu, tức tối đa 4 request, chờ 1s, 2s, 4s. Như vậy log khớp mẫu của đề, và thông báo `API failed after 3 attempts` đếm theo số lần retry.
+- **Nội dung file RAW.** File lưu body nguyên bản của *từng trang* (`pages: [...]`) kèm `run_id`, `fetched_at` và `request` (không có key). Ghi bằng mode `"x"`, nên một run_id không thể ghi đè RAW cũ.
+- **Cột của upsert.** Upsert chỉ ghi các cột có thật trong bảng và bỏ cột `GENERATED` (`order_items.line_amount`). PK trùng trong cùng batch giữ bản cuối. `ingested_at` lấy theo thời điểm run.
+- **Kiểm tra số dòng.** Client so `total` của API với số dòng đã lấy và cảnh báo nếu lệch. Đây là rủi ro của offset pagination khi nguồn đổi giữa các trang.
+
+Chạy lại (Git Bash, thư mục gốc repo):
+
+```bash
+docker compose up -d --build postgres mock-api
+python scripts/run_api_pipeline.py                    # 5 resource, full load
+python scripts/run_api_pipeline.py --incremental      # theo watermark updated_at
+python scripts/run_api_pipeline.py --resources orders --no-load   # chỉ fetch + RAW
+pytest tests/test_api_client.py tests/test_load_postgres.py -v
+python scripts/make_evidence_06.py    # sinh 06-*.txt; dừng/bật mock-api để demo retry; nạp DB 2 lần
+```
+
+`data/raw/` vẫn bị gitignore, trừ thư mục RAW của Run 1 (`data/raw/20261222T153929080612Z/`) được commit làm minh chứng.
+
 ## Khởi động nhanh
 
 ```powershell

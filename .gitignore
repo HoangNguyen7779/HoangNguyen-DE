@@ -3,7 +3,8 @@ logs/
 *.pyc
 __pycache__/
 .venv/
-data/raw/
+data/raw/*
+!data/raw/20261222T153929080612Z/
 data/reject/
 .pytest_cache/
 data/staging/

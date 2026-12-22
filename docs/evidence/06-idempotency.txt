@@ -1,0 +1,19 @@
+# Session 06 - Bài 5: idempotency (cùng payload API nạp 2 lần liên tiếp)
+
+table         before | R1 ins R1 upd  R1 cnt R1 dist | R2 ins R2 upd  R2 cnt R2 dist | result
+---------------------------------------------------------------------------------------------
+customers       1000 |     50     50    1050    1050 |      0    100    1050    1050 | PASS
+products         500 |     20     30     520     520 |      0     50     520     520 | PASS
+orders          5000 |    600      0    5600    5600 |      0    600    5600    5600 | PASS
+order_items    12717 |   1533      0   14250   14250 |      0   1533   14250   14250 | PASS
+payments        4517 |    536      0    5053    5053 |      0    536    5053    5053 | PASS
+
+Run 1 run_id=20261222T153929080612Z
+Run 2 run_id=20261222T153931583896Z
+
+# Run 2 log
+2026-12-22 22:39:31,747 | INFO | pipeline | [UPSERT] table=core.customers incoming=100 inserted=0 updated=100
+2026-12-22 22:39:31,888 | INFO | pipeline | [UPSERT] table=core.products incoming=50 inserted=0 updated=50
+2026-12-22 22:39:32,324 | INFO | pipeline | [UPSERT] table=core.orders incoming=600 inserted=0 updated=600
+2026-12-22 22:39:33,473 | INFO | pipeline | [UPSERT] table=core.order_items incoming=1533 inserted=0 updated=1533
+2026-12-22 22:39:33,928 | INFO | pipeline | [UPSERT] table=core.payments incoming=536 inserted=0 updated=536

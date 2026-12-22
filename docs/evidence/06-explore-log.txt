@@ -1,0 +1,49 @@
+# Session 06 - Bài 1: API exploration
+# base_url=http://localhost:8000 | api_key from env MOCK_API_KEY = ******
+
+## 1. Health check
+[health] GET /health headers={}
+    -> 200 OK | {'status': 'ok'}
+
+## 2. Authentication
+[auth ok] GET /orders?page=1&page_size=1 headers={X-API-Key: ******}
+    -> 200 OK | 1 rows has_next=true total=600 page=1 page_size=1 first=ORD005001 last=ORD005001
+[sai key] GET /orders?page=1&page_size=1 headers={X-API-Key: ******}
+    -> 401 Unauthorized | {'detail': 'Invalid API key'}
+[thiếu header] GET /orders?page=1&page_size=1 headers={}
+    -> 401 Unauthorized | {'detail': 'Invalid API key'}
+
+## 3. Pagination (page >= 1, page_size 1..500, mặc định 100)
+[page 1] GET /orders?page=1&page_size=10 headers={X-API-Key: ******}
+    -> 200 OK | 10 rows has_next=true total=600 page=1 page_size=10 first=ORD005001 last=ORD005010
+[page 60 (cuối)] GET /orders?page=60&page_size=10 headers={X-API-Key: ******}
+    -> 200 OK | 10 rows has_next=false total=600 page=60 page_size=10 first=ORD005591 last=ORD005600
+[quá trang cuối] GET /orders?page=61&page_size=10 headers={X-API-Key: ******}
+    -> 200 OK | 0 rows has_next=false total=600 page=61 page_size=10
+[mặc định] GET /orders headers={X-API-Key: ******}
+    -> 200 OK | 100 rows has_next=true total=600 page=1 page_size=100 first=ORD005001 last=ORD005100
+    keys=['page', 'page_size', 'total', 'has_next', 'data'] | data[0] keys=['order_id', 'customer_id', 'order_date', 'status', 'shipping_city', 'channel', 'order_total', 'source_system', 'created_at', 'updated_at']
+[page_size=501] GET /orders?page_size=501 headers={X-API-Key: ******}
+    -> 422 Unprocessable Entity | {'detail': [{'type': 'less_than_equal', 'loc': ['query', 'page_size'], 'msg': 'Input should be less than or equal to 500', 'input': '501', 'ctx': {'le': 500}}]}
+[page=0] GET /orders?page=0 headers={X-API-Key: ******}
+    -> 422 Unprocessable Entity | {'detail': [{'type': 'greater_than_equal', 'loc': ['query', 'page'], 'msg': 'Input should be greater than or equal to 1', 'input': '0', 'ctx': {'ge': 1}}]}
+
+## 4. Incremental filter updated_after (ISO 8601, so sánh > cutoff)
+[updated_after hợp lệ] GET /orders?updated_after=2026-07-01T12:00:00Z&page_size=10 headers={X-API-Key: ******}
+    -> 200 OK | 10 rows has_next=true total=234 page=1 page_size=10 first=ORD005001 last=ORD005021
+[updated_after +07:00] GET /orders?updated_after=2026-07-01T19:00:00+07:00&page_size=10 headers={X-API-Key: ******}
+    -> 200 OK | 10 rows has_next=true total=234 page=1 page_size=10 first=ORD005001 last=ORD005021
+[updated_after sai định dạng] GET /orders?updated_after=01/07/2026 headers={X-API-Key: ******}
+    -> 400 Bad Request | {'detail': 'updated_after must be ISO 8601'}
+
+## 5. Năm endpoint nghiệp vụ (page_size=500 để đếm nhanh)
+[customers] GET /customers?page=1&page_size=500 headers={X-API-Key: ******}
+    -> 200 OK | 100 rows has_next=false total=100 page=1 page_size=500 first=CUS000001 last=CUS001050
+[products] GET /products?page=1&page_size=500 headers={X-API-Key: ******}
+    -> 200 OK | 50 rows has_next=false total=50 page=1 page_size=500 first=PRD000001 last=PRD000520
+[orders] GET /orders?page=1&page_size=500 headers={X-API-Key: ******}
+    -> 200 OK | 500 rows has_next=true total=600 page=1 page_size=500 first=ORD005001 last=ORD005500
+[order-items] GET /order-items?page=1&page_size=500 headers={X-API-Key: ******}
+    -> 200 OK | 500 rows has_next=true total=1533 page=1 page_size=500 first=ITM00012718 last=ITM00013217
+[payments] GET /payments?page=1&page_size=500 headers={X-API-Key: ******}
+    -> 200 OK | 500 rows has_next=true total=536 page=1 page_size=500 first=PAY004518 last=PAY005017

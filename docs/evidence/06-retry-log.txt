@@ -1,0 +1,26 @@
+# Session 06 - Bài 2: bounded retry + exponential backoff
+# client: timeout=10, max_retries=3, backoff_seconds=1 -> chờ 1s, 2s, 4s
+
+$ docker compose stop mock-api
+Container ecommerce-mock-api Stopping 
+ Container ecommerce-mock-api Stopped
+
+2026-12-22 22:39:06,846 | WARNING | pipeline | api retry 1/3 in 1s | resource=orders | page=1 | cause=ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+2026-12-22 22:39:11,935 | WARNING | pipeline | api retry 2/3 in 2s | resource=orders | page=1 | cause=ConnectionError: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /orders?page=1&page_size=100 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it"))
+2026-12-22 22:39:18,021 | WARNING | pipeline | api retry 3/3 in 4s | resource=orders | page=1 | cause=ConnectionError: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /orders?page=1&page_size=100 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it"))
+2026-12-22 22:39:26,121 | ERROR | pipeline | api giving up | resource=orders | page=1 | retries=3/3 | cause=ConnectionError: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /orders?page=1&page_size=100 (Caused by NewConnectionError("HTTPConnection(host='localhost', port=8000): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it"))
+
+=> raised RuntimeError: API failed after 3 attempts: orders page 1
+   __cause__ = ConnectionError: HTTPConnectionPool(host='localhost', port=8000): Max retries exceeded with url: /orders?page=1&page_size=100 (Caused by NewConnectionError("HTTPConnection(host=
+   elapsed = 19.3s (backoff 1 + 2 + 4 = 7s; phần còn lại là ~2-3s mỗi lần Windows từ chối kết nối localhost: thử ::1 rồi 127.0.0.1)
+
+$ docker compose start mock-api
+Container ecommerce-mock-api Starting 
+ Container ecommerce-mock-api Started
+health ready = True
+
+=> OK: 10 rows, total=600, has_next=True
+
+# Lỗi 4xx không retry (gọi lại cũng sai): sai key -> 401 ngay lần đầu
+2026-12-22 22:39:28,383 | ERROR | pipeline | api non-retryable | resource=orders | page=1 | HTTP 401 Invalid API key | api_key=******
+=> raised NonRetryableAPIError: API rejected request (HTTP 401 Invalid API key): orders page 1
