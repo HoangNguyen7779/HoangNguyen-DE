@@ -1,0 +1,6 @@
+customer_id,full_name,email,phone,city,customer_segment,status,source_system,created_at,updated_at,error_code
+CUS000001,Glenda Crosby,not-an-email,0955750088,Can Tho,Gold,active,daily_file,2025-11-05T15:02:00+07:00,2026-07-01T08:01:00+07:00,INVALID_EMAIL
+CUS000003,Andrea Bernard,user0002@example.com,0918497333,Can Tho,Silver,active,daily_file,2025-01-15T08:34:00+07:00,2026-07-01T08:02:00+07:00,DUPLICATE_PK|DUPLICATE_EMAIL
+CUS000003,Patrick Johnson,user0003@example.com,0944125945,Hanoi,Platinum,active,daily_file,2025-03-12T17:29:00+07:00,2026-07-01T08:03:00+07:00,DUPLICATE_PK
+CUS000004,,user0004@example.com,0922058255,Hai Phong,Gold,active,daily_file,2025-03-22T23:35:00+07:00,2026-07-01T08:04:00+07:00,MISSING_FULL_NAME
+CUS000005,Justin Frey,user0005@example.com,0943463313,Da Nang,Gold,UNKNOWN,daily_file,2025-09-05T13:28:00+07:00,2026-07-01T08:05:00+07:00,INVALID_STATUS

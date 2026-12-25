@@ -1,3 +1,8 @@
+"""Schema validation: dataset thiếu cột bắt buộc thì không thể kiểm từng dòng, nên báo lỗi cả dataset."""
+from __future__ import annotations
+
+import pandas as pd
+
 REQUIRED = {
     'customers':['customer_id','full_name','email','status'],
     'products':['product_id','category_id','product_name','unit_price','status'],
@@ -7,6 +12,11 @@ REQUIRED = {
 }
 
 
-def validate_schema(name, df):
-    # TODO Buổi 7: phát hiện missing required columns; raise ValueError có thông tin dataset/cột.
-    raise NotImplementedError('Implement validate_schema()')
+def validate_schema(name: str, df: pd.DataFrame) -> bool:
+    """Trả True nếu đủ cột; ngược lại raise ValueError nêu rõ dataset và các cột thiếu."""
+    if name not in REQUIRED:
+        raise ValueError(f"Unknown dataset {name!r}; expected one of {sorted(REQUIRED)}")
+    missing = [c for c in REQUIRED[name] if c not in df.columns]
+    if missing:
+        raise ValueError(f"Dataset '{name}' missing required columns: {missing}")
+    return True

@@ -5,6 +5,7 @@ __pycache__/
 .venv/
 data/raw/*
 !data/raw/20261222T153929080612Z/
-data/reject/
+data/reject/*
+!data/reject/20261225T151359621187Z/
 .pytest_cache/
 data/staging/

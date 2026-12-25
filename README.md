@@ -193,6 +193,33 @@ python scripts/make_evidence_06.py    # sinh 06-*.txt; dừng/bật mock-api đ�
 
 `data/raw/` vẫn bị gitignore, trừ thư mục RAW của Run 1 (`data/raw/20261222T153929080612Z/`) được commit làm minh chứng.
 
+## Session 07 – Data Cleaning & Data Quality (validate, quarantine, DQ report)
+
+Đề và dữ liệu lỗi (`data/dirty/day_2026-07-02/`) lấy từ `lab_07.zip`: [`labs/session_07.md`](labs/session_07.md). Kết quả và các quyết định: [`docs/dq_findings.md`](docs/dq_findings.md).
+
+Luồng: file → `normalize()` → schema → business rules + integrity → `data/staging/<run_id>/` (valid) và `data/reject/<run_id>/` (kèm `error_code`) → `reports/dq_report_<run_id>.csv`.
+
+Kết quả: 480 dòng vào = 458 valid + 22 rejected.
+
+| Bước (đề Lab 7) | Code | Minh chứng |
+|---|---|---|
+| 1. Blind profiling | [`scripts/profile_dirty_batch.py`](scripts/profile_dirty_batch.py) | `docs/evidence/07-profiling.txt` |
+| 2. Schema validation | [`schema_validator.py`](src/validators/schema_validator.py) | `docs/evidence/07-pytest.txt` |
+| 3, 5. Business rules, duplicate PK | [`business_validator.py`](src/validators/business_validator.py) | `docs/evidence/07-dq-run.txt` |
+| 4. Cross-table integrity | [`integrity_validator.py`](src/validators/integrity_validator.py) | `docs/evidence/07-dq-run.txt` |
+| 6. Valid/reject split | [`src/quarantine.py`](src/quarantine.py), [`scripts/run_dq_pipeline.py`](scripts/run_dq_pipeline.py) | [`data/reject/20261225T151359621187Z/`](data/reject/20261225T151359621187Z/) |
+| 7. DQ report | [`src/quality_report.py`](src/quality_report.py) | [`reports/dq_report_20261225T151359621187Z.csv`](reports/dq_report_20261225T151359621187Z.csv) |
+| 8. Pytest | [`tests/test_validators_public.py`](tests/test_validators_public.py) (đề), [`tests/test_quarantine.py`](tests/test_quarantine.py) | `docs/evidence/07-pytest.txt` |
+
+Chạy lại (Git Bash, thư mục gốc repo; DB phải có seed và clean batch `day_2026-07-01`):
+
+```bash
+docker compose up -d postgres
+python scripts/profile_dirty_batch.py
+python scripts/run_dq_pipeline.py --check-load   # --check-load: nạp thử valid vào CORE rồi rollback
+pytest -q tests/test_validators_public.py tests/test_quarantine.py
+```
+
 ## Khởi động nhanh
 
 ```powershell

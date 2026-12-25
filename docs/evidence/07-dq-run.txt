@@ -1,0 +1,26 @@
+2026-12-25 22:13:59,626 | INFO | pipeline | dq start | run_id=20261225T151359621187Z | input_dir=day_2026-07-02
+2026-12-25 22:14:00,896 | INFO | pipeline | read_dataset ok | dataset=customers_daily | path=D:\md1-bk\data\dirty\day_2026-07-02\customers_daily.csv | rows=40 | cols=10
+2026-12-25 22:14:00,983 | INFO | pipeline | validated | dataset=customers | input=40 | valid=35 | rejected=5 | errors={'INVALID_EMAIL': 1, 'DUPLICATE_PK': 2, 'DUPLICATE_EMAIL': 1, 'MISSING_FULL_NAME': 1, 'INVALID_STATUS': 1}
+2026-12-25 22:14:00,990 | INFO | pipeline | read_dataset ok | dataset=products_daily | path=D:\md1-bk\data\dirty\day_2026-07-02\products_daily.csv | rows=30 | cols=9
+2026-12-25 22:14:01,027 | INFO | pipeline | validated | dataset=products | input=30 | valid=26 | rejected=4 | errors={'NEGATIVE_PRICE': 1, 'ORPHAN_CATEGORY': 1, 'DUPLICATE_PK': 2}
+2026-12-25 22:14:01,034 | INFO | pipeline | read_dataset ok | dataset=orders_daily | path=D:\md1-bk\data\dirty\day_2026-07-02\orders_daily.csv | rows=100 | cols=10
+2026-12-25 22:14:01,078 | INFO | pipeline | validated | dataset=orders | input=100 | valid=95 | rejected=5 | errors={'ORPHAN_CUSTOMER': 1, 'INVALID_STATUS': 1, 'DUPLICATE_PK': 2, 'INVALID_ORDER_DATE': 1}
+2026-12-25 22:14:01,084 | INFO | pipeline | read_dataset ok | dataset=order_items_daily | path=D:\md1-bk\data\dirty\day_2026-07-02\order_items_daily.csv | rows=220 | cols=9
+2026-12-25 22:14:01,129 | INFO | pipeline | validated | dataset=order_items | input=220 | valid=216 | rejected=4 | errors={'INVALID_QUANTITY': 1, 'ORPHAN_PRODUCT': 1, 'NEGATIVE_DISCOUNT': 1, 'ORPHAN_ORDER': 1}
+2026-12-25 22:14:01,133 | INFO | pipeline | read_dataset ok | dataset=payments_daily | path=D:\md1-bk\data\dirty\day_2026-07-02\payments_daily.json | rows=90 | cols=9
+2026-12-25 22:14:01,178 | INFO | pipeline | validated | dataset=payments | input=90 | valid=86 | rejected=4 | errors={'ORPHAN_ORDER': 1, 'INVALID_PAYMENT_STATUS': 1, 'NEGATIVE_AMOUNT': 1, 'PAYMENT_BEFORE_ORDER': 1}
+2026-12-25 22:14:01,186 | INFO | pipeline | RAW unchanged | 5 input files, md5 before == after
+2026-12-25 22:14:01,406 | INFO | pipeline | [UPSERT] table=core.customers incoming=35 inserted=0 updated=35
+2026-12-25 22:14:01,492 | INFO | pipeline | [UPSERT] table=core.products incoming=26 inserted=0 updated=26
+2026-12-25 22:14:01,613 | INFO | pipeline | [UPSERT] table=core.orders incoming=95 inserted=0 updated=95
+2026-12-25 22:14:01,752 | INFO | pipeline | [UPSERT] table=core.order_items incoming=216 inserted=0 updated=216
+2026-12-25 22:14:01,863 | INFO | pipeline | [UPSERT] table=core.payments incoming=86 inserted=0 updated=86
+2026-12-25 22:14:01,915 | INFO | pipeline | check-load ok | valid rows pass every CORE constraint | rolled back, CORE row counts unchanged
+
+    dataset  input  valid  rejected  reject_rate_pct                                                                               error_codes  invariant_ok
+  customers     40     35         5            12.50 DUPLICATE_EMAIL=1; DUPLICATE_PK=2; INVALID_EMAIL=1; INVALID_STATUS=1; MISSING_FULL_NAME=1          True
+   products     30     26         4            13.33                                       DUPLICATE_PK=2; NEGATIVE_PRICE=1; ORPHAN_CATEGORY=1          True
+     orders    100     95         5             5.00                 DUPLICATE_PK=2; INVALID_ORDER_DATE=1; INVALID_STATUS=1; ORPHAN_CUSTOMER=1          True
+order_items    220    216         4             1.82                 INVALID_QUANTITY=1; NEGATIVE_DISCOUNT=1; ORPHAN_ORDER=1; ORPHAN_PRODUCT=1          True
+   payments     90     86         4             4.44       INVALID_PAYMENT_STATUS=1; NEGATIVE_AMOUNT=1; ORPHAN_ORDER=1; PAYMENT_BEFORE_ORDER=1          True
+2026-12-25 22:14:01,940 | INFO | pipeline | dq done | run_id=20261225T151359621187Z | report=reports/dq_report_20261225T151359621187Z.csv | failed_datasets=none
